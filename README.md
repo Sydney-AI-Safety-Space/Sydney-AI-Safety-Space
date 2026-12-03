@@ -4,17 +4,36 @@ More at sydneyaisafetyspace.com
 
 ## Adding an event
 
-Upcoming events on `events.html` are Luma embeds. Each `<div class="event-embed">`
-carries the event's start and end in Sydney time, with the UTC offset
-(+10:00 normally, +11:00 during daylight saving):
+Every event on `events.html` comes from our Luma calendar,
+https://luma.com/sydney-ai-safety-space: copy its title, times, venue, a
+sentence or two of its description, and its link (`https://luma.com/<id>`).
+Add a `<div class="work-item event-item">` under Upcoming Events, in date
+order; the ones already there are the pattern:
 
-    <div class="event-embed" data-start="2026-09-17T17:30:00+10:00" data-end="2026-09-17T19:30:00+10:00">
+    <div class="work-item event-item" data-start="2026-12-08T14:00:00+11:00" data-end="2026-12-08T16:00:00+11:00">
+        <p class="work-date">Tue 8th Dec<span class="event-time">2–4pm</span></p>
+        <h4><a href="https://luma.com/7m9ra89t" ...>Title as on Luma</a></h4>
+        <p class="work-source">Venue</p>
+        <p class="entry-desc">A sentence or two from Luma.</p>
+        <p><a class="event-register" href="https://luma.com/7m9ra89t" ...>Register on Luma</a></p>
+    </div>
 
-A script on the page hides any event whose `data-end` has passed and writes
-the "Next event" line from the earliest one still to come. If none are left
-it shows a "Nothing scheduled" note instead. Add `data-venue="..."` if an
-event is not at Broad Church. Old events can be deleted from the file
-whenever convenient; leaving them in is harmless.
+`data-start` and `data-end` are Sydney time with the UTC offset (+10:00
+normally, +11:00 during daylight saving). When Luma says registration is
+closed, put `<p class="event-closed">Registration closed</p>` in place of
+the Register link.
+
+A script on the page removes each event once its `data-end` has passed, and
+shows a "Nothing scheduled" note when none are left. Without JavaScript
+every event stays listed, so move finished ones to Past Events, or delete
+them, whenever convenient.
+
+Then run the check. It confirms each event's printed date and time match
+its data, the order, and the links; with `--luma` it also lists anything
+on the page that differs from Luma (a new event, a moved time, a changed
+title, registration opening or closing):
+
+    uv run --with playwright==1.58.0 python tests/events.py --luma
 
 ## Adding a preview image to a Recent Work entry
 

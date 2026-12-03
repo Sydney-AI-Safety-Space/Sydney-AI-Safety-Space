@@ -167,9 +167,11 @@ h1, h2, h3 {
     font-size: 0.85rem;
 }
 
-/* The site's one button style: the contact form's Send and the Donate links */
+/* The site's one button style: the contact form's Send, the Donate links
+   and each event's Register link */
 .contact-form button,
-.donate-button {
+.donate-button,
+.event-register {
     align-self: flex-start;
     font-family: inherit;
     font-size: 0.9rem;
@@ -185,7 +187,9 @@ h1, h2, h3 {
 .contact-form button:hover,
 .contact-form button:focus-visible,
 .donate-button:hover,
-.donate-button:focus-visible {
+.donate-button:focus-visible,
+.event-register:hover,
+.event-register:focus-visible {
     border-color: var(--link-color);
     color: var(--link-color);
     text-decoration: none;
@@ -450,35 +454,39 @@ ul {
     margin-bottom: 0.5rem;
 }
 
-.next-event {
-    color: #999;
-    font-size: 0.9rem;
-    margin-top: -0.25rem;
-    text-align: center;
-}
-
-/* Event Embed */
-.event-embed {
-    margin-top: 1.5rem;
-    margin-bottom: 2rem;
-    width: 100%;
-}
-
-.event-embed iframe {
-    width: 100%;
-    height: 430px;
-    display: block;
-}
-
+.events-note,
 .no-events {
     color: #999;
     text-align: center;
 }
 
-.embed-fallback {
+.events-note {
+    font-size: 0.9rem;
+    margin-top: -0.25rem;
+}
+
+/* Upcoming events are .work-item rows. The time sits under the date, and
+   the date spans the rows beside it so it doesn't push the venue line
+   away from the title. */
+.event-item .work-date {
+    grid-row: 1 / span 4;
+}
+
+.event-time {
+    display: block;
+}
+
+.event-register {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    padding: 0.35rem 0.9rem;
+}
+
+/* in place of the Register link while Luma says registration is closed */
+.event-closed {
     color: #999;
     font-size: 0.85rem;
-    margin-top: 0.5rem;
 }
 
 /* Archive headings sit quieter than the live sections */
@@ -747,7 +755,12 @@ ul {
         padding-top: 0;
     }
 
-    .event-embed iframe {
-        height: 740px;
+    /* one line above the title: "Mon 7th Dec · 10–11:30am" */
+    .event-time {
+        display: inline;
+    }
+
+    .event-time::before {
+        content: " \00b7  ";
     }
 }

@@ -47,83 +47,101 @@
     <section id="upcoming" class="container">
         <div class="content">
             <h3>Upcoming Events</h3>
-            <!-- Each event carries its start and end time (Sydney time, with
-                 offset). The script below hides events once they have ended
-                 and fills in the "Next event" line from the earliest one left.
-                 See README for how to add an event. -->
-
-            <!-- September: AEST 
-            data-start="2026-09-30T18:30:00+10:00"-->
-
-            <!-- December: AEDT 
-            data-start="2026-12-11T18:30:00+11:00"-->
-            <p class="next-event" hidden></p>
-            <div class="event-embed" data-start="2026-12-11T18:30:00+11:00" data-end="2026-12-11T21:30:00+11:00" data-venue="TBC">
-                <iframe
-                    src="https://luma.com/embed/event/qw32xqfa/simple"
-                    title="AI Safety Drinks @ NeurIPS Sydney - registration"
-                    width="100%"
-                    style="border:0; border-radius: 8px;"
-                    allowfullscreen=""
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
-                <p class="embed-fallback">Not loading? <a href="https://luma.com/qw32xqfa" target="_blank" rel="noopener noreferrer">View the event on Luma</a>.</p>
+            <p class="events-note">All times are Sydney time. Our full calendar is on <a href="https://luma.com/sydney-ai-safety-space" target="_blank" rel="noopener noreferrer">Luma</a>.</p>
+            <!-- One .event-item per event, in date order, copied from Luma.
+                 data-start and data-end are Sydney time with the UTC offset
+                 (+10:00, or +11:00 during daylight saving); the date and time
+                 shown must match them. The script below removes events once
+                 they have ended. See README for how to add an event, and run
+                 tests/events.py after editing. -->
+            <div class="work-list">
+                <div class="work-item event-item" data-start="2026-12-07T10:00:00+11:00" data-end="2026-12-07T11:30:00+11:00">
+                    <p class="work-date">Mon 7th Dec<span class="event-time">10–11:30am</span></p>
+                    <h4><a href="https://luma.com/ti1pq6z3" target="_blank" rel="noopener noreferrer">AI Security &amp; Safety: SASS Café Meetup</a></h4>
+                    <p class="work-source">Chippendale &middot; address sent on approval</p>
+                    <p class="entry-desc">An informal coffee meetup for people working on AI security and safety. Meet others, share what you're working on, and update your priorities given the current state of AI.</p>
+                    <p><a class="event-register" href="https://luma.com/ti1pq6z3" target="_blank" rel="noopener noreferrer">Register on Luma</a></p>
+                </div>
+                <div class="work-item event-item" data-start="2026-12-08T14:00:00+11:00" data-end="2026-12-08T16:00:00+11:00">
+                    <p class="work-date">Tue 8th Dec<span class="event-time">2–4pm</span></p>
+                    <h4><a href="https://luma.com/7m9ra89t" target="_blank" rel="noopener noreferrer">Compute Verification: Café &amp; Coworking Meetup</a></h4>
+                    <p class="work-source">Chippendale &middot; address sent on approval</p>
+                    <p class="entry-desc">An informal meetup and discussion (with possible co-working) for people interested in working on compute verification. Meet others, exchange ideas and workshop things.</p>
+                    <p><a class="event-register" href="https://luma.com/7m9ra89t" target="_blank" rel="noopener noreferrer">Register on Luma</a></p>
+                </div>
+                <div class="work-item event-item" data-start="2026-12-09T10:00:00+11:00" data-end="2026-12-09T12:00:00+11:00">
+                    <p class="work-date">Wed 9th Dec<span class="event-time">10am–12pm</span></p>
+                    <h4><a href="https://luma.com/85qd18ki" target="_blank" rel="noopener noreferrer">Interpretability Under Short Timelines: Café Meetup</a></h4>
+                    <p class="work-source">Chippendale &middot; address sent on approval</p>
+                    <p class="entry-desc">A small, informal discussion for technical safety people serious about making AI go well under short timelines. Apply and register via Luma.</p>
+                    <p><a class="event-register" href="https://luma.com/85qd18ki" target="_blank" rel="noopener noreferrer">Register on Luma</a></p>
+                </div>
+                <div class="work-item event-item" data-start="2026-12-09T14:00:00+11:00" data-end="2026-12-09T16:30:00+11:00">
+                    <p class="work-date">Wed 9th Dec<span class="event-time">2–4:30pm</span></p>
+                    <h4><a href="https://luma.com/lj8rl449" target="_blank" rel="noopener noreferrer">AI Safety Afternoon Café: Collabs &amp; Co-Founders</a></h4>
+                    <p class="work-source">Sydney AI Safety Space, Chippendale</p>
+                    <p class="entry-desc">A chill afternoon café session for people looking to start an AI safety organisation. Share ideas you're exploring, meet potential co-founders, and discuss projects you'd like to start or contribute to.</p>
+                    <p class="event-closed">Registration closed</p>
+                </div>
+                <div class="work-item event-item" data-start="2026-12-10T10:00:00+11:00" data-end="2026-12-10T12:00:00+11:00">
+                    <p class="work-date">Thu 10th Dec<span class="event-time">10am–12pm</span></p>
+                    <h4><a href="https://luma.com/rp8yp5rz" target="_blank" rel="noopener noreferrer">Safety for Swarms &amp; Multi-Agent Systems</a></h4>
+                    <p class="work-source">Sydney AI Safety Space, Chippendale</p>
+                    <p class="entry-desc">Meet others working on multi-agent / swarm evaluations, monitoring, control, and incident reporting. Afterwards, an optional self-funded lunch at nearby Spice Alley.</p>
+                    <p><a class="event-register" href="https://luma.com/rp8yp5rz" target="_blank" rel="noopener noreferrer">Register on Luma</a></p>
+                </div>
+                <div class="work-item event-item" data-start="2026-12-10T18:30:00+11:00" data-end="2026-12-10T21:30:00+11:00">
+                    <p class="work-date">Thu 10th Dec<span class="event-time">6:30–9:30pm</span></p>
+                    <h4><a href="https://luma.com/qw32xqfa" target="_blank" rel="noopener noreferrer">AI Safety Networking Night - Sydney Conference Week</a></h4>
+                    <p class="work-source">5 mins walk from ICC Darling Harbour &middot; exact address sent on approval</p>
+                    <p class="entry-desc">A networking night during conference week, with food and drinks provided. Connect with the local and international AI safety community.</p>
+                    <p class="event-closed">Registration closed</p>
+                </div>
+                <div class="work-item event-item" data-start="2026-12-11T14:00:00+11:00" data-end="2026-12-11T16:30:00+11:00">
+                    <p class="work-date">Fri 11th Dec<span class="event-time">2–4:30pm</span></p>
+                    <h4><a href="https://luma.com/y0a5ue5q" target="_blank" rel="noopener noreferrer">AI Safety Evals &amp; RL: Café Meetup</a></h4>
+                    <p class="work-source">Sydney AI Safety Space, Chippendale</p>
+                    <p class="entry-desc">Meet AI safety researchers working on evaluations, reward hacking and post-training. Free coffee and afternoon tea provided.</p>
+                    <p><a class="event-register" href="https://luma.com/y0a5ue5q" target="_blank" rel="noopener noreferrer">Register on Luma</a></p>
+                </div>
+                <div class="work-item event-item" data-start="2026-12-11T19:00:00+11:00" data-end="2026-12-11T21:30:00+11:00">
+                    <p class="work-date">Fri 11th Dec<span class="event-time">7–9:30pm</span></p>
+                    <h4><a href="https://luma.com/4443lvnw" target="_blank" rel="noopener noreferrer">Alignment After Hours: AI Safety Meetup #2 - Sydney Conference Week</a></h4>
+                    <p class="work-source">Sydney AI Safety Space, Chippendale</p>
+                    <p class="entry-desc">A smaller, cozier meetup for a quieter conversation with someone from AI safety, or some collaborative workshopping with the new connections you've made at the conference. Desks and monitors available.</p>
+                    <p class="event-closed">Registration closed</p>
+                </div>
             </div>
 
             <p class="no-events" hidden>Nothing scheduled right now. Check back soon, or join us for Monday Meals.</p>
 
-            <div class="event-embed" data-start="2026-09-17T17:30:00+10:00" data-end="2026-09-17T19:30:00+10:00" data-venue="The Chippo Hotel">
-                <iframe
-                    src="https://luma.com/embed/event/tk79mhe1/simple"
-                    title="Sydney AI Safety and Governance Monthly Meetup - registration"
-                    width="100%"
-                    style="border:0; border-radius: 8px;"
-                    allowfullscreen=""
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
-                <p class="embed-fallback">Not loading? <a href="https://luma.com/tk79mhe1" target="_blank" rel="noopener noreferrer">View the event on Luma</a>.</p>
-            </div>
-
             <script>
-            // Hide events that have finished and announce the next one.
-            // Without JavaScript every embed stays visible and the line is
-            // simply absent, so nothing breaks.
+            // Remove events that have ended, and say so if none are left.
+            // Without JavaScript every event stays listed, which is harmless.
             (function () {
                 var now = new Date();
-                var embeds = Array.prototype.slice.call(document.querySelectorAll('.event-embed[data-start]'));
-                var upcoming = embeds.filter(function (el) {
-                    var end = new Date(el.getAttribute('data-end') || el.getAttribute('data-start'));
-                    if (isNaN(end)) return true; // unparseable date: leave it showing
-                    if (end < now) { el.hidden = true; return false; }
-                    return true;
+                var left = 0;
+                Array.prototype.forEach.call(document.querySelectorAll('.event-item'), function (el) {
+                    // An unparseable or missing end is NaN, never "< now",
+                    // so that event stays listed.
+                    if (new Date(el.getAttribute('data-end')) < now) el.parentNode.removeChild(el);
+                    else left++;
                 });
-                var line = document.querySelector('.next-event');
-                var none = document.querySelector('.no-events');
-                if (!upcoming.length) {
-                    if (none) none.hidden = false;
-                    return;
-                }
-                var next = upcoming
-                    .map(function (el) { return { start: new Date(el.getAttribute('data-start')), venue: el.getAttribute('data-venue') || 'Broad Church' }; })
-                    .filter(function (ev) { return !isNaN(ev.start); })
-                    .sort(function (a, b) { return a.start - b.start; })[0];
-                if (!next || !line || !window.Intl) return;
-                var opts = { timeZone: 'Australia/Sydney' };
-                var day = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: opts.timeZone }).format(next.start);
-                var time = new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: opts.timeZone }).format(next.start);
-                line.textContent = 'Next event: ' + day + ', ' + time + ' at ' + next.venue + '.';
-                line.hidden = false;
+                if (!left) document.querySelector('.no-events').hidden = false;
             })();
             </script>
         </div>
     </section>
-
     <section id="past-events" class="container">
         <div class="content">
             <h3>Past Events</h3>
             <div class="discussion-list">
+                <div class="work-item">
+                    <p class="work-date">17th Sep 2026</p>
+                    <h4><a href="https://luma.com/tk79mhe1" target="_blank" rel="noopener noreferrer">Sydney AI Safety and Governance Monthly Meetup</a></h4>
+                    <p class="work-source">at The Chippo Hotel</p>
+                    <p class="entry-desc">The meeting place for safety and governance people in Sydney: a relaxed pub session to catch up with others working on similar problems.</p>
+                </div>
                 <div class="work-item" style="--entry-shot: url('../event-watch-party.jpg')">
                     <p class="work-date">10th Sep 2026</p>
                     <h4><a href="https://luma.com/2af5nsjg" target="_blank" rel="noopener noreferrer">Sydney Watch Party: Shaping Australia's AI Future</a></h4>
