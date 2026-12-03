@@ -150,6 +150,12 @@ def check_script(browser, events, case):
         context.close()
 
 
+def printable(text):
+    """Luma's text with control characters dropped, so printing it can't
+    send escape sequences to the terminal."""
+    return ''.join(c for c in str(text) if c.isprintable())
+
+
 def luma_differences(events):
     """Compare the page with Luma's upcoming events; return what differs."""
     request = urllib.request.Request(LUMA_CALENDAR, headers={
@@ -176,11 +182,11 @@ def luma_differences(events):
     on_luma = set()
     for entry in entries:
         ev = entry['event']
-        url, start, end = ev['url'], when(ev['start_at']), when(ev['end_at'])
+        url, start, end = printable(ev['url']), when(ev['start_at']), when(ev['end_at'])
         on_luma.add(url)
-        label = f'{day_label(start)} {time_label(start, end)} "{ev["name"]}" https://luma.com/{url}'
+        label = f'{day_label(start)} {time_label(start, end)} "{printable(ev["name"])}" https://luma.com/{url}'
         if ev.get('visibility') != 'public':
-            differences.append(f'{label}: visibility is {ev.get("visibility")!r}, so leave it off the site')
+            differences.append(f'{label}: visibility is {printable(ev.get("visibility"))!r}, so leave it off the site')
             continue
         mine = page.get(url)
         if mine is None:
@@ -191,7 +197,7 @@ def luma_differences(events):
         if sydney_time(mine['start']) != start or sydney_time(mine['end']) != end:
             differences.append(f'{label}: the page has {mine["start"]} to {mine["end"]}, '
                                f'Luma has {start.isoformat()} to {end.isoformat()}')
-        state = entry.get('registration_availability')
+        state = printable(entry.get('registration_availability'))
         if (state == 'open') != bool(mine['register']):
             shown = 'a Register link' if mine['register'] else '"Registration closed"'
             differences.append(f'{label}: Luma says registration is {state!r}, the page shows {shown}')
