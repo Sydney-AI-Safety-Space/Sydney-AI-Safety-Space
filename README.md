@@ -31,7 +31,8 @@ them, whenever convenient.
 Then run the check. It confirms each event's printed date and time match
 its data, the order, and the links; with `--luma` it also lists anything
 on the page that differs from Luma (a new event, a moved time, a changed
-title, registration opening or closing):
+title, registration opening or closing). The first time, install its
+browser with `uv run --with playwright==1.58.0 playwright install chromium`.
 
     uv run --with playwright==1.58.0 python tests/events.py --luma
 

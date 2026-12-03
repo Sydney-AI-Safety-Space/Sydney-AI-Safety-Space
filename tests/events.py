@@ -7,11 +7,12 @@ For every event (.event-item) it checks that:
   "10-11:30am" with an en dash);
 - the events are in date order;
 - the title links to a Luma event, and the event either has a Register link
-  to that same event or says "Registration closed".
+  to that same event, labelled for screen readers with the event's title, or
+  says "Registration closed".
 Then, in Chromium with its clock set from the page's own times, that the
 page script removes events once they have ended and shows the "Nothing
-scheduled" note when none are left. Every request except the page's own
-files is blocked.
+scheduled" note when none are left. No events at all is fine: that is the
+page between events. Every request except the page's own files is blocked.
 
 With --luma it also reads the live calendar at LUMA_CALENDAR (one request,
 no sign-in) and lists every difference: an event on Luma that is missing
@@ -63,14 +64,18 @@ def time_label(start, end):
     return f'{first}–{clock(end)}{half(end)}'
 
 
-def serve(context):
-    """Serve SITE from the repo and block every other request."""
+def serve(context, edit_page=None):
+    """Serve SITE from the repo and block every other request. edit_page,
+    if given, rewrites events.html's text on its way to the browser."""
     def route(r):
         url = r.request.url
         if url.startswith(SITE + '/'):
             path = urllib.parse.unquote(urllib.parse.urlsplit(url).path).lstrip('/')
             file = (ROOT / path).resolve()
-            if file.is_relative_to(ROOT) and file.is_file():
+            if edit_page and path == 'events.html':
+                r.fulfill(body=edit_page(file.read_text(encoding='utf-8')),
+                          content_type='text/html; charset=utf-8')
+            elif file.is_relative_to(ROOT) and file.is_file():
                 r.fulfill(path=str(file))
             else:
                 r.fulfill(status=404, body='')
@@ -84,6 +89,7 @@ READ_EVENTS = '''els => els.map(el => {
     const time = date && date.querySelector('.event-time');
     const title = el.querySelector('h4 a');
     const register = el.querySelector('a.event-register');
+    const label = register && register.getAttribute('aria-label');
     const closed = el.querySelector('.event-closed');
     return {
         start: el.getAttribute('data-start'),
@@ -93,6 +99,7 @@ READ_EVENTS = '''els => els.map(el => {
         title: title ? title.textContent.trim().replace(/\\s+/g, ' ') : null,
         href: title ? title.getAttribute('href') : null,
         register: register ? register.getAttribute('href') : null,
+        label: label,
         closed: closed ? closed.textContent.trim() : null,
     };
 })'''
@@ -124,30 +131,42 @@ def check_markup(events, case):
         case(f'{name}: title links to a Luma event', bool(e['href'] and LUMA_EVENT.match(e['href'])))
         case(f'{name}: has a Register link to the same event, or says "Registration closed"',
              (e['register'] == e['href']) != (e['closed'] == 'Registration closed'))
+        if e['register']:
+            case(f'{name}: its Register link is labelled "Register on Luma: <title>"',
+                 e['label'] == f'Register on Luma: {e["title"]}')
     case('events are in date order', starts == sorted(starts))
 
 
 def check_script(browser, events, case):
     """Load the page at times taken from its own events: before any has
-    ended, just after the first ends, and after the last ends."""
-    ends = sorted(sydney_time(e['end']) for e in events)
-    moments = [ends[0] - timedelta(days=1), ends[0] + timedelta(minutes=1),
-               ends[-1] + timedelta(minutes=1)]
-    for now in moments:
+    ended, just after the first ends, and after the last ends. With no
+    events, load it now."""
+    def load(now, edit_page=None):
         context = browser.new_context()
-        serve(context)
+        serve(context, edit_page)
         page = context.new_page()
         errors = []
         page.on('pageerror', lambda err: errors.append(str(err)))
         page.clock.set_fixed_time(now)
         page.goto(SITE + '/events.html')
-        shown = page.eval_on_selector_all('.event-item', READ_EVENTS)
-        left = [e['title'] for e in events if sydney_time(e['end']) >= now]
+        shown = [e['title'] for e in page.eval_on_selector_all('.event-item', READ_EVENTS)]
         note = page.locator('.no-events').is_visible()
+        context.close()
+        return shown, note, errors
+
+    ends = sorted(sydney_time(e['end']) for e in events)
+    moments = ([ends[0] - timedelta(days=1), ends[0] + timedelta(minutes=1),
+                ends[-1] + timedelta(minutes=1)] if ends else [datetime.now(SYDNEY)])
+    for now in moments:
+        shown, note, errors = load(now)
+        left = [e['title'] for e in events if sydney_time(e['end']) >= now]
         case(f'at {now:%a %d %b %H:%M}: {len(left)} of {len(events)} listed, '
              f'"Nothing scheduled" {"shown" if not left else "hidden"}, no script errors',
-             [e['title'] for e in shown] == left and note == (not left) and not errors)
-        context.close()
+             shown == left and note == (not left) and not errors)
+    if ends:
+        shown, note, errors = load(moments[-1], lambda html: re.sub(r' data-end="[^"]*"', '', html))
+        case('an event missing its data-end stays listed', shown == [e['title'] for e in events]
+             and not note and not errors)
 
 
 def printable(text):
@@ -226,9 +245,8 @@ def main():
             events = page.eval_on_selector_all('.event-item', READ_EVENTS)
             context.close()
             print(f'{len(events)} events on the page')
-            case('the page lists at least one event', bool(events))
             check_markup(events, case)
-            if events and not failures:
+            if not failures:
                 check_script(browser, events, case)
         finally:
             browser.close()

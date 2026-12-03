@@ -761,6 +761,11 @@ ul {
     }
 
     .event-time::before {
-        content: " \00b7  ";
+        content: "\00b7  ";
+    }
+
+    /* a taller target for a thumb */
+    .event-register {
+        padding: 0.55rem 1rem;
     }
 }
