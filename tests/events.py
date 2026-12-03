@@ -3,8 +3,8 @@
 For every event (.event-item) it checks that:
 - data-start and data-end are Sydney time with that date's UTC offset
   (+10:00, or +11:00 during daylight saving), and the end is after the start;
-- the date and time printed on the page match them ("Mon 7th Dec",
-  "10-11:30am" with an en dash);
+- the date and time printed on the page match them ("Mon 7th Dec
+  10-11:30am", with an en dash and the time in its own span);
 - the events are in date order;
 - the title links to a Luma event, and the event either has a Register link
   to that same event, labelled for screen readers with the event's title, or
@@ -94,7 +94,7 @@ READ_EVENTS = '''els => els.map(el => {
     return {
         start: el.getAttribute('data-start'),
         end: el.getAttribute('data-end'),
-        day: date ? date.firstChild.textContent.trim() : null,
+        when: date ? date.textContent.replace(/\s+/g, ' ').trim() : null,
         time: time ? time.textContent.trim() : null,
         title: title ? title.textContent.trim().replace(/\\s+/g, ' ') : null,
         href: title ? title.getAttribute('href') : null,
@@ -126,8 +126,8 @@ def check_markup(events, case):
              start is not None and end is not None and end > start)
         if start and end:
             starts.append(start)
-            want = (day_label(start), time_label(start, end))
-            case(f'{name}: shows "{want[0]}" and "{want[1]}"', (e['day'], e['time']) == want)
+            day, time = day_label(start), time_label(start, end)
+            case(f'{name}: shows "{day} {time}"', (e['when'], e['time']) == (f'{day} {time}', time))
         case(f'{name}: title links to a Luma event', bool(e['href'] and LUMA_EVENT.match(e['href'])))
         case(f'{name}: has a Register link to the same event, or says "Registration closed"',
              (e['register'] == e['href']) != (e['closed'] == 'Registration closed'))
@@ -243,8 +243,12 @@ def main():
             page = context.new_page()
             page.goto(SITE + '/events.html')
             events = page.eval_on_selector_all('.event-item', READ_EVENTS)
+            rows = page.eval_on_selector_all('#upcoming .work-list > *', 'els => els.length')
             context.close()
             print(f'{len(events)} events on the page')
+            # Guards against a mistyped class, which would hide a row from
+            # every check here and from the page script.
+            case('every row under Upcoming Events is an .event-item', rows == len(events))
             check_markup(events, case)
             if not failures:
                 check_script(browser, events, case)

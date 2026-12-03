@@ -11,11 +11,11 @@ Add a `<div class="work-item event-item">` under Upcoming Events, in date
 order; the ones already there are the pattern:
 
     <div class="work-item event-item" data-start="2026-12-08T14:00:00+11:00" data-end="2026-12-08T16:00:00+11:00">
-        <p class="work-date">Tue 8th Dec<span class="event-time">2–4pm</span></p>
+        <p class="work-date">Tue 8th Dec <span class="event-time">2–4pm</span></p>
         <h4><a href="https://luma.com/7m9ra89t" ...>Title as on Luma</a></h4>
         <p class="work-source">Venue</p>
         <p class="entry-desc">A sentence or two from Luma.</p>
-        <p><a class="event-register" href="https://luma.com/7m9ra89t" ...>Register on Luma</a></p>
+        <p><a class="event-register" aria-label="Register on Luma: Title as on Luma" href="https://luma.com/7m9ra89t" ...>Register on Luma</a></p>
     </div>
 
 `data-start` and `data-end` are Sydney time with the UTC offset (+10:00
