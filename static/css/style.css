@@ -465,7 +465,7 @@ ul {
    is, so the frame has a fixed height: tall enough for conference week's
    seven events in any time zone (Luma groups them by the visitor's day,
    and New York's six days are the tallest), without a scroll box inside
-   the page. With fewer events Luma's background fills the rest. README
+   the page, with some 40px to spare for font differences. With fewer events Luma's background fills the rest. README
    says how to re-measure. */
 /* Full width on phones too, where the column layout would otherwise
    shrink the section to its text and the frame to its default 300px. */
@@ -476,7 +476,7 @@ ul {
 .calendar-embed iframe {
     display: block;
     width: 100%;
-    height: 1180px;
+    height: 1200px;
     border: 0;
     border-radius: 8px;
     background-color: #232323; /* Luma's dark background, while it loads */
@@ -749,6 +749,6 @@ ul {
     }
 
     .calendar-embed iframe {
-        height: 1390px;
+        height: 1420px;
     }
 }

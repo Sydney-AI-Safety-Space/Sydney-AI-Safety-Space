@@ -16,8 +16,10 @@ With --luma it also loads the real embed (reading Luma, no sign-in) and
 checks that the calendar id is still ours and that the frame is at least
 as tall as Luma's content: at desktop width, at 641 px (Luma's tall layout
 starts there, before the site's 640 px phone breakpoint) and on a 390 px
-phone, each in Sydney and New York time. Luma groups events by the
-visitor's own day, so a time zone can add day headings. Luma never tells
+phone, each in four time zones spread round the world. Luma groups
+events by the visitor's own day, so a time zone can add day headings, and
+which zone is tallest depends on the events' times (New York, for
+4-11 Dec 2026). Luma never tells
 the page its height, so a frame that is too short becomes a scroll box
 inside the page; one far too tall is an empty panel. Either way the fix is
 the heights under .calendar-embed in static/css/style.css.
@@ -51,7 +53,7 @@ BASE = {'locale': 'en-US', 'timezone_id': 'Australia/Sydney'}
 DESKTOP = {**BASE, 'viewport': {'width': 1280, 'height': 900}}
 NARROW = {**BASE, 'viewport': {'width': 641, 'height': 900}}
 PHONE = {**BASE, 'viewport': {'width': 390, 'height': 844}, 'is_mobile': True, 'has_touch': True}
-ZONES = ('Australia/Sydney', 'America/New_York')
+ZONES = ('Australia/Sydney', 'America/New_York', 'America/Los_Angeles', 'Europe/London')
 EMPTY_PANEL = 400  # px of frame below Luma's content worth a note
 
 
@@ -104,7 +106,7 @@ def check_offline(browser, case):
                  len(frames) == 1 and same_embed(frames[0]))
             sandbox = page.get_attribute('#upcoming iframe', 'sandbox')
             case('the frame is sandboxed, so Luma can never navigate this page',
-                 sandbox is not None and 'allow-top-navigation' not in sandbox)
+                 sandbox is not None and 'allow-top-navigation' not in sandbox.lower())
             case('no hand-written event rows are left over',
                  page.locator('.event-item, .event-register, .no-events').count() == 0)
         link = page.locator('#upcoming .events-note a')
@@ -127,8 +129,11 @@ def luma_calendar_id():
     request = urllib.request.Request(LUMA_CALENDAR, headers={
         # Luma refuses Python's default User-Agent.
         'User-Agent': 'sass-events-check/1.0 (+https://sydneyaisafetyspace.org)'})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        html = response.read().decode('utf-8')
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            html = response.read().decode('utf-8')
+    except OSError:
+        return None  # Luma unreachable; the case below says so
     found = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>',
                       html, re.S)
     try:

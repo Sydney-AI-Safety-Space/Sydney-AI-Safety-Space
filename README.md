@@ -14,10 +14,10 @@ Luma never tells the page how tall its list is, so the frame has a fixed
 height, set in `static/css/style.css` under `.calendar-embed` (one for
 desktop, one for phones). Too short, and visitors scroll inside the frame;
 too tall, and the rest is an empty panel. Luma groups events by the
-visitor's own day, so a time zone can add day headings. The check below
-measures Luma's list at desktop, 641 px and phone widths, in Sydney and
-New York time, and says which; set each height a little above the tallest
-it prints.
+visitor's own day, so a time zone can add day headings, and which zone is
+tallest depends on the events' times. The check below measures Luma's list
+at desktop, 641 px and phone widths, in four time zones round the world,
+and says which; set each height a little above the tallest it prints.
 
 Past Events are written by hand. Once an event has happened, add it as a
 `<div class="work-item">` like the ones there: the date, its title linked
