@@ -2,37 +2,29 @@ The Sydney AI Safety Space is a volunteer run coworking space based at Broad Chu
 
 More at sydneyaisafetyspace.com
 
-## Adding an event
+## Events
 
-Every event on `events.html` comes from our Luma calendar,
-https://luma.com/sydney-ai-safety-space: copy its title, times, venue, a
-sentence or two of its description, and its link (`https://luma.com/<id>`).
-Add a `<div class="work-item event-item">` under Upcoming Events, in date
-order; the ones already there are the pattern:
+Upcoming events on `events.html` are Luma's own embed of our calendar,
+https://luma.com/sydney-ai-safety-space: add, change or cancel an event on
+Luma and the page follows by itself. The embed uses Luma's dark theme and
+its compact list (`?lt=dark&compact=true`); Luma's card layout would also
+show guests' profile photos.
 
-    <div class="work-item event-item" data-start="2026-12-08T14:00:00+11:00" data-end="2026-12-08T16:00:00+11:00">
-        <p class="work-date">Tue 8th Dec <span class="event-time">2–4pm</span></p>
-        <h4><a href="https://luma.com/7m9ra89t" ...>Title as on Luma</a></h4>
-        <p class="work-source">Venue</p>
-        <p class="entry-desc">A sentence or two from Luma.</p>
-        <p><a class="event-register" aria-label="Register on Luma: Title as on Luma" href="https://luma.com/7m9ra89t" ...>Register on Luma</a></p>
-    </div>
+Luma never tells the page how tall its list is, so the frame has a fixed
+height, set in `static/css/style.css` under `.calendar-embed` (one for
+desktop, one for phones). Too short, and visitors scroll inside the frame;
+too tall, and the rest is an empty panel. Luma groups events by the
+visitor's own day, so a time zone can add day headings, and which zone is
+tallest depends on the events' times. The check below measures Luma's list
+at desktop, 641 px and phone widths, in four time zones round the world,
+and says which; set each height a little above the tallest it prints.
 
-`data-start` and `data-end` are Sydney time with the UTC offset (+10:00
-normally, +11:00 during daylight saving). When Luma says registration is
-closed, put `<p class="event-closed">Registration closed</p>` in place of
-the Register link.
+Past Events are written by hand. Once an event has happened, add it as a
+`<div class="work-item">` like the ones there: the date, its title linked
+to its Luma page, the venue, and a line on what happened.
 
-A script on the page removes each event once its `data-end` has passed, and
-shows a "Nothing scheduled" note when none are left. Without JavaScript
-every event stays listed, so move finished ones to Past Events, or delete
-them, whenever convenient.
-
-Then run the check. It confirms each event's printed date and time match
-its data, the order, and the links; with `--luma` it also lists anything
-on the page that differs from Luma (a new event, a moved time, a changed
-title, registration opening or closing). The first time, install its
-browser with `uv run --with playwright==1.58.0 playwright install chromium`.
+To check the page (the first time, install its browser with
+`uv run --with playwright==1.58.0 playwright install chromium`):
 
     uv run --with playwright==1.58.0 python tests/events.py --luma
 

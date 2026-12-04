@@ -167,11 +167,9 @@ h1, h2, h3 {
     font-size: 0.85rem;
 }
 
-/* The site's one button style: the contact form's Send, the Donate links
-   and each event's Register link */
+/* The site's one button style: the contact form's Send and the Donate links */
 .contact-form button,
-.donate-button,
-.event-register {
+.donate-button {
     align-self: flex-start;
     font-family: inherit;
     font-size: 0.9rem;
@@ -187,9 +185,7 @@ h1, h2, h3 {
 .contact-form button:hover,
 .contact-form button:focus-visible,
 .donate-button:hover,
-.donate-button:focus-visible,
-.event-register:hover,
-.event-register:focus-visible {
+.donate-button:focus-visible {
     border-color: var(--link-color);
     color: var(--link-color);
     text-decoration: none;
@@ -454,39 +450,36 @@ ul {
     margin-bottom: 0.5rem;
 }
 
-.events-note,
-.no-events {
-    color: #999;
-    text-align: center;
-}
-
 .events-note {
-    font-size: 0.9rem;
+    color: #999;
+    font-size: 0.85rem;
+    text-align: center;
     margin-top: -0.25rem;
 }
 
-/* Upcoming events are .work-item rows. The time sits under the date, and
-   the date spans the rows beside it so it doesn't push the venue line
-   away from the title. */
-.event-item .work-date {
-    grid-row: 1 / span 4;
+.events-note a {
+    white-space: nowrap;
 }
 
-.event-time {
+/* Luma's calendar feed. Luma never tells the page how tall its content
+   is, so the frame has a fixed height: tall enough for conference week's
+   seven events in any time zone (Luma groups them by the visitor's day,
+   and New York's six days are the tallest), without a scroll box inside
+   the page, with some 40px to spare for font differences. With fewer events Luma's background fills the rest. README
+   says how to re-measure. */
+/* Full width on phones too, where the column layout would otherwise
+   shrink the section to its text and the frame to its default 300px. */
+#upcoming .content {
+    width: 100%;
+}
+
+.calendar-embed iframe {
     display: block;
-}
-
-.event-register {
-    display: inline-block;
-    margin-top: 0.35rem;
-    font-size: 0.85rem;
-    padding: 0.35rem 0.9rem;
-}
-
-/* in place of the Register link while Luma says registration is closed */
-.event-closed {
-    color: #999;
-    font-size: 0.85rem;
+    width: 100%;
+    height: 1200px;
+    border: 0;
+    border-radius: 8px;
+    background-color: #232323; /* Luma's dark background, while it loads */
 }
 
 /* Archive headings sit quieter than the live sections */
@@ -755,17 +748,7 @@ ul {
         padding-top: 0;
     }
 
-    /* one line above the title: "Mon 7th Dec · 10–11:30am" */
-    .event-time {
-        display: inline;
-    }
-
-    .event-time::before {
-        content: "\00b7  ";
-    }
-
-    /* a taller target for a thumb */
-    .event-register {
-        padding: 0.55rem 1rem;
+    .calendar-embed iframe {
+        height: 1420px;
     }
 }

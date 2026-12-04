@@ -1,23 +1,28 @@
-"""Checks for the upcoming events on events.html.
+"""Checks for the upcoming events on events.html, which are Luma's own
+embed of our calendar (an iframe), not rows written here.
 
-For every event (.event-item) it checks that:
-- data-start and data-end are Sydney time with that date's UTC offset
-  (+10:00, or +11:00 during daylight saving), and the end is after the start;
-- the date and time printed on the page match them ("Mon 7th Dec
-  10-11:30am", with an en dash and the time in its own span);
-- the events are in date order;
-- the title links to a Luma event, and the event either has a Register link
-  to that same event, labelled for screen readers with the event's title, or
-  says "Registration closed".
-Then, in Chromium with its clock set from the page's own times, that the
-page script removes events once they have ended and shows the "Nothing
-scheduled" note when none are left. No events at all is fine: that is the
-page between events. Every request except the page's own files is blocked.
+By default nothing leaves this machine: the page's own files are served
+from the repo and every other request is blocked, which is also what a
+visitor sees when Luma is slow or blocked. It checks that:
+- Upcoming Events holds one frame, showing EMBED (our calendar, dark,
+  compact list) in a sandbox that keeps it from navigating this page, and
+  no hand-written event rows are left over;
+- the link to the calendar on Luma sits above the frame and shows with
+  Luma blocked and with JavaScript off;
+- on a 390 px phone the frame spans the column (the layout once shrank it
+  to an iframe's default 300 px).
 
-With --luma it also reads the live calendar at LUMA_CALENDAR (one request,
-no sign-in) and lists every difference: an event on Luma that is missing
-from the page, or one whose title, times or registration state differ. That
-is how to check the page is current; copy any change across by hand.
+With --luma it also loads the real embed (reading Luma, no sign-in) and
+checks that the calendar id is still ours and that the frame is at least
+as tall as Luma's content: at desktop width, at 641 px (Luma's tall layout
+starts there, before the site's 640 px phone breakpoint) and on a 390 px
+phone, each in four time zones spread round the world. Luma groups
+events by the visitor's own day, so a time zone can add day headings, and
+which zone is tallest depends on the events' times (New York, for
+4-11 Dec 2026). Luma never tells
+the page its height, so a frame that is too short becomes a scroll box
+inside the page; one far too tall is an empty panel. Either way the fix is
+the heights under .calendar-embed in static/css/style.css.
 
 Run from the repo root (the first time, `uv run --with playwright==1.58.0
 playwright install chromium`):
@@ -32,203 +37,148 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'http://site.test'
-SYDNEY = ZoneInfo('Australia/Sydney')
+CALENDAR_ID = 'cal-D8aO8zk0eilCwAc'
 LUMA_CALENDAR = 'https://luma.com/sydney-ai-safety-space'
-LUMA_EVENT = re.compile(r'^https://luma\.com/([A-Za-z0-9]+)$')
+EMBED = f'https://luma.com/embed/calendar/{CALENDAR_ID}/events?lt=dark&compact=true'
+# What the embed itself loads; with --luma these are let through.
+LUMA_HOSTS = ('luma.com', 'lu.ma', 'lumacdn.com', 'fonts.googleapis.com', 'fonts.gstatic.com')
+# A fixed locale and zone, so results don't depend on this machine; Luma
+# prints "10:00 AM" in en-US.
+BASE = {'locale': 'en-US', 'timezone_id': 'Australia/Sydney'}
+DESKTOP = {**BASE, 'viewport': {'width': 1280, 'height': 900}}
+NARROW = {**BASE, 'viewport': {'width': 641, 'height': 900}}
+PHONE = {**BASE, 'viewport': {'width': 390, 'height': 844}, 'is_mobile': True, 'has_touch': True}
+ZONES = ('Australia/Sydney', 'America/New_York', 'America/Los_Angeles', 'Europe/London')
+EMPTY_PANEL = 400  # px of frame below Luma's content worth a note
 
 
-def day_label(dt):
-    """Mon 7th Dec"""
-    d = dt.day
-    suffix = 'th' if 11 <= d <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(d % 10, 'th')
-    return f'{dt:%a} {d}{suffix} {dt:%b}'
-
-
-def time_label(start, end):
-    """10–11:30am, 10am–12pm, 6:30–9:30pm"""
-    def clock(dt):
-        h = dt.hour % 12 or 12
-        return str(h) if dt.minute == 0 else f'{h}:{dt.minute:02d}'
-
-    def half(dt):
-        return 'am' if dt.hour < 12 else 'pm'
-
-    first = clock(start) + ('' if half(start) == half(end) else half(start))
-    return f'{first}–{clock(end)}{half(end)}'
-
-
-def serve(context, edit_page=None):
-    """Serve SITE from the repo and block every other request. edit_page,
-    if given, rewrites events.html's text on its way to the browser."""
+def serve(context, allow_luma=False):
+    """Serve SITE from the repo; block every other request, except Luma's
+    when allow_luma."""
     def route(r):
         url = r.request.url
+        host = urllib.parse.urlsplit(url).hostname or ''
         if url.startswith(SITE + '/'):
             path = urllib.parse.unquote(urllib.parse.urlsplit(url).path).lstrip('/')
             file = (ROOT / path).resolve()
-            if edit_page and path == 'events.html':
-                r.fulfill(body=edit_page(file.read_text(encoding='utf-8')),
-                          content_type='text/html; charset=utf-8')
-            elif file.is_relative_to(ROOT) and file.is_file():
+            if file.is_relative_to(ROOT) and file.is_file():
                 r.fulfill(path=str(file))
             else:
                 r.fulfill(status=404, body='')
+        elif allow_luma and any(host == h or host.endswith('.' + h) for h in LUMA_HOSTS):
+            r.continue_()
         else:
             r.abort()
     context.route('**/*', route)
 
 
-READ_EVENTS = '''els => els.map(el => {
-    const date = el.querySelector('.work-date');
-    const time = date && date.querySelector('.event-time');
-    const title = el.querySelector('h4 a');
-    const register = el.querySelector('a.event-register');
-    const label = register && register.getAttribute('aria-label');
-    const closed = el.querySelector('.event-closed');
-    return {
-        start: el.getAttribute('data-start'),
-        end: el.getAttribute('data-end'),
-        when: date ? date.textContent.replace(/\s+/g, ' ').trim() : null,
-        time: time ? time.textContent.trim() : null,
-        title: title ? title.textContent.trim().replace(/\\s+/g, ' ') : null,
-        href: title ? title.getAttribute('href') : null,
-        register: register ? register.getAttribute('href') : null,
-        label: label,
-        closed: closed ? closed.textContent.trim() : null,
-    };
-})'''
+def load(browser, device, allow_luma=False, javascript=True, zone=None):
+    context = browser.new_context(java_script_enabled=javascript,
+                                  **{**device, **({'timezone_id': zone} if zone else {})})
+    serve(context, allow_luma)
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda err: errors.append(str(err)))
+    page.goto(SITE + '/events.html')
+    return context, page, errors
 
 
-def sydney_time(value):
-    """The datetime if value is an ISO time with Sydney's offset for that
-    moment, else None."""
-    try:
-        dt = datetime.fromisoformat(value)
-    except (TypeError, ValueError):
-        return None
-    if dt.tzinfo is None or dt.utcoffset() != dt.astimezone(SYDNEY).utcoffset():
-        return None
-    return dt
+def same_embed(src):
+    """True if src is EMBED, whatever the order of its query."""
+    a, b = urllib.parse.urlsplit(src or ''), urllib.parse.urlsplit(EMBED)
+    return ((a.scheme, a.netloc, a.path) == (b.scheme, b.netloc, b.path)
+            and sorted(urllib.parse.parse_qsl(a.query, keep_blank_values=True))
+            == sorted(urllib.parse.parse_qsl(b.query, keep_blank_values=True)))
 
 
-def check_markup(events, case):
-    starts = []
-    for e in events:
-        name = e['title'] or '(no title link)'
-        start, end = sydney_time(e['start']), sydney_time(e['end'])
-        case(f'{name}: data-start and data-end are Sydney time, end after start',
-             start is not None and end is not None and end > start)
-        if start and end:
-            starts.append(start)
-            day, time = day_label(start), time_label(start, end)
-            case(f'{name}: shows "{day} {time}"', (e['when'], e['time']) == (f'{day} {time}', time))
-        case(f'{name}: title links to a Luma event', bool(e['href'] and LUMA_EVENT.match(e['href'])))
-        case(f'{name}: has a Register link to the same event, or says "Registration closed"',
-             (e['register'] == e['href']) != (e['closed'] == 'Registration closed'))
-        if e['register']:
-            case(f'{name}: its Register link is labelled "Register on Luma: <title>"',
-                 e['label'] == f'Register on Luma: {e["title"]}')
-    case('events are in date order', starts == sorted(starts))
-
-
-def check_script(browser, events, case):
-    """Load the page at times taken from its own events: before any has
-    ended, just after the first ends, and after the last ends. With no
-    events, load it now."""
-    def load(now, edit_page=None):
-        context = browser.new_context()
-        serve(context, edit_page)
-        page = context.new_page()
-        errors = []
-        page.on('pageerror', lambda err: errors.append(str(err)))
-        page.clock.set_fixed_time(now)
-        page.goto(SITE + '/events.html')
-        shown = [e['title'] for e in page.eval_on_selector_all('.event-item', READ_EVENTS)]
-        note = page.locator('.no-events').is_visible()
+def check_offline(browser, case):
+    for label, javascript in (('Luma blocked', True), ('JavaScript off', False)):
+        context, page, errors = load(browser, PHONE, javascript=javascript)
+        if javascript:
+            frames = page.eval_on_selector_all('#upcoming iframe',
+                                               'els => els.map(e => e.getAttribute("src"))')
+            case('Upcoming Events holds one frame, showing our calendar (dark, compact)',
+                 len(frames) == 1 and same_embed(frames[0]))
+            sandbox = page.get_attribute('#upcoming iframe', 'sandbox')
+            case('the frame is sandboxed, so Luma can never navigate this page',
+                 sandbox is not None and 'allow-top-navigation' not in sandbox.lower())
+            case('no hand-written event rows are left over',
+                 page.locator('.event-item, .event-register, .no-events').count() == 0)
+        link = page.locator('#upcoming .events-note a')
+        frame = page.locator('#upcoming iframe')
+        above = (link.count() == 1 and frame.count() == 1
+                 and link.bounding_box()['y'] < frame.bounding_box()['y'])
+        case(f'{label}: the link to Luma shows above the frame',
+             above and link.is_visible() and link.get_attribute('href') == LUMA_CALENDAR)
+        if javascript:
+            # The nav bar always spans the page's column; the section
+            # holding the frame can shrink with it, so it can't be the yardstick.
+            column = page.evaluate("document.querySelector('.site-nav').clientWidth")
+            width = page.evaluate("document.querySelector('#upcoming iframe').clientWidth")
+            case(f'390 px phone: the frame spans the page column ({width} of {column} px)', width == column)
+            case(f'{label}: no script errors', not errors)
         context.close()
-        return shown, note, errors
-
-    ends = sorted(sydney_time(e['end']) for e in events)
-    moments = ([ends[0] - timedelta(days=1), ends[0] + timedelta(minutes=1),
-                ends[-1] + timedelta(minutes=1)] if ends else [datetime.now(SYDNEY)])
-    for now in moments:
-        shown, note, errors = load(now)
-        left = [e['title'] for e in events if sydney_time(e['end']) >= now]
-        case(f'at {now:%a %d %b %H:%M}: {len(left)} of {len(events)} listed, '
-             f'"Nothing scheduled" {"shown" if not left else "hidden"}, no script errors',
-             shown == left and note == (not left) and not errors)
-    if ends:
-        shown, note, errors = load(moments[-1], lambda html: re.sub(r' data-end="[^"]*"', '', html))
-        case('an event missing its data-end stays listed', shown == [e['title'] for e in events]
-             and not note and not errors)
 
 
-def printable(text):
-    """Luma's text with control characters dropped, so printing it can't
-    send escape sequences to the terminal."""
-    return ''.join(c for c in str(text) if c.isprintable())
-
-
-def luma_differences(events):
-    """Compare the page with Luma's upcoming events; return what differs."""
+def luma_calendar_id():
     request = urllib.request.Request(LUMA_CALENDAR, headers={
         # Luma refuses Python's default User-Agent.
         'User-Agent': 'sass-events-check/1.0 (+https://sydneyaisafetyspace.org)'})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        html = response.read().decode('utf-8')
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            html = response.read().decode('utf-8')
+    except OSError:
+        return None  # Luma unreachable; the case below says so
     found = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>',
                       html, re.S)
-    if not found:
-        return [f'could not find the event data on {LUMA_CALENDAR}: Luma may have changed the page']
-    data = json.loads(found.group(1))['props']['pageProps']['initialData']['data']
-    entries = data['upcoming']['entries']
-    differences = []
-    if data['upcoming'].get('has_more'):
-        differences.append('Luma lists more events than its first page shows: check the rest by hand')
+    try:
+        return json.loads(found.group(1))['props']['pageProps']['initialData']['data']['calendar']['api_id']
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None  # Luma changed its page; the case below says so
 
-    def when(value):
-        return datetime.fromisoformat(value.replace('Z', '+00:00')).astimezone(SYDNEY)
 
-    page = {LUMA_EVENT.match(e['href']).group(1): e
-            for e in events if e['href'] and LUMA_EVENT.match(e['href'])}
-    now = datetime.now(timezone.utc)
-    on_luma = set()
-    for entry in entries:
-        ev = entry['event']
-        url, start, end = printable(ev['url']), when(ev['start_at']), when(ev['end_at'])
-        on_luma.add(url)
-        label = f'{day_label(start)} {time_label(start, end)} "{printable(ev["name"])}" https://luma.com/{url}'
-        if ev.get('visibility') != 'public':
-            differences.append(f'{label}: visibility is {printable(ev.get("visibility"))!r}, so leave it off the site')
-            continue
-        mine = page.get(url)
-        if mine is None:
-            differences.append(f'missing from the page: {label}')
-            continue
-        if mine['title'] != ev['name']:
-            differences.append(f'{label}: the page calls it "{mine["title"]}"')
-        if sydney_time(mine['start']) != start or sydney_time(mine['end']) != end:
-            differences.append(f'{label}: the page has {mine["start"]} to {mine["end"]}, '
-                               f'Luma has {start.isoformat()} to {end.isoformat()}')
-        state = printable(entry.get('registration_availability'))
-        if (state == 'open') != bool(mine['register']):
-            shown = 'a Register link' if mine['register'] else '"Registration closed"'
-            differences.append(f'{label}: Luma says registration is {state!r}, the page shows {shown}')
-    for url, e in page.items():
-        if url not in on_luma and sydney_time(e['end']) and sydney_time(e['end']) > now:
-            differences.append(f'on the page but not on Luma\'s upcoming list (cancelled? moved?): '
-                               f'"{e["title"]}" https://luma.com/{url}')
-    return differences
+def check_luma(browser, case, notes):
+    found = luma_calendar_id()
+    case(f'{LUMA_CALENDAR} is still calendar {CALENDAR_ID} (Luma says {found!r})',
+         found == CALENDAR_ID)
+    for (label, device), zone in ((d, z) for d in (('desktop', DESKTOP), ('641 px', NARROW),
+                                                   ('390 px phone', PHONE)) for z in ZONES):
+        label = f'{label}, {zone.split("/")[-1].replace("_", " ")} time'
+        context, page, errors = load(browser, device, allow_luma=True, zone=zone)
+        inner = page.frame_locator('#upcoming iframe')
+        try:
+            inner.locator('text=/ AM| PM|No Upcoming Events/').first.wait_for(timeout=30000)
+            loaded = True
+        except Exception:
+            loaded = False
+        case(f'{label}: Luma\'s embed loads and lists events (or says there are none)', loaded)
+        if loaded:
+            page.wait_for_timeout(1000)
+            frame = next(f for f in page.frames if 'embed/calendar' in f.url)
+            height = page.evaluate("document.querySelector('#upcoming iframe').clientHeight")
+            # A document is never shorter than its frame, so shrink the
+            # frame to measure what Luma draws.
+            page.evaluate("document.querySelector('#upcoming iframe').style.height = '50px'")
+            page.wait_for_timeout(500)
+            content = frame.evaluate('document.scrollingElement.scrollHeight')
+            page.evaluate("document.querySelector('#upcoming iframe').style.height = ''")
+            shown = len(re.findall(r'\b\d{1,2}:\d{2}\s[AP]M\b', frame.evaluate('document.body.innerText')))
+            case(f'{label}: the {height} px frame fits Luma\'s {content} px of content '
+                 f'({shown} events), so there is no scroll box inside the page', content <= height)
+            if height - content > EMPTY_PANEL:
+                notes.append(f'{label}: the frame is {height - content} px taller than Luma\'s '
+                             'content (an empty panel); lower .calendar-embed\'s height in '
+                             'style.css if that lasts')
+        context.close()
 
 
 def main():
-    failures = []
+    failures, notes = [], []
 
     def case(name, ok):
         print(f'  {"ok  " if ok else "FAIL"} {name}')
@@ -238,32 +188,16 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
-            context = browser.new_context(java_script_enabled=False)
-            serve(context)
-            page = context.new_page()
-            page.goto(SITE + '/events.html')
-            events = page.eval_on_selector_all('.event-item', READ_EVENTS)
-            rows = page.eval_on_selector_all('#upcoming .work-list > *', 'els => els.length')
-            context.close()
-            print(f'{len(events)} events on the page')
-            # Guards against a mistyped class, which would hide a row from
-            # every check here and from the page script.
-            case('every row under Upcoming Events is an .event-item', rows == len(events))
-            check_markup(events, case)
-            if not failures:
-                check_script(browser, events, case)
+            print('offline (Luma blocked)')
+            check_offline(browser, case)
+            if '--luma' in sys.argv:
+                print('\nwith Luma')
+                check_luma(browser, case, notes)
         finally:
             browser.close()
 
-    if '--luma' in sys.argv:
-        print(f'\ncompared with {LUMA_CALENDAR}')
-        differences = luma_differences(events)
-        for d in differences:
-            print(f'  DIFF {d}')
-        if not differences:
-            print('  the page matches Luma')
-        failures += differences
-
+    for n in notes:
+        print(f'  NOTE {n}')
     print('\nall passed' if not failures else f'\nFAILED: {len(failures)}')
     sys.exit(1 if failures else 0)
 
