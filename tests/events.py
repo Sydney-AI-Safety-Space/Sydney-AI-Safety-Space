@@ -5,7 +5,8 @@ By default nothing leaves this machine: the page's own files are served
 from the repo and every other request is blocked, which is also what a
 visitor sees when Luma is slow or blocked. It checks that:
 - Upcoming Events holds one frame, showing EMBED (our calendar, dark,
-  compact list), and no hand-written event rows are left over;
+  compact list) in a sandbox that keeps it from navigating this page, and
+  no hand-written event rows are left over;
 - the link to the calendar on Luma sits above the frame and shows with
   Luma blocked and with JavaScript off;
 - on a 390 px phone the frame spans the column (the layout once shrank it
@@ -13,7 +14,10 @@ visitor sees when Luma is slow or blocked. It checks that:
 
 With --luma it also loads the real embed (reading Luma, no sign-in) and
 checks that the calendar id is still ours and that the frame is at least
-as tall as Luma's content at desktop and phone widths. Luma never tells
+as tall as Luma's content: at desktop width, at 641 px (Luma's tall layout
+starts there, before the site's 640 px phone breakpoint) and on a 390 px
+phone, each in Sydney and New York time. Luma groups events by the
+visitor's own day, so a time zone can add day headings. Luma never tells
 the page its height, so a frame that is too short becomes a scroll box
 inside the page; one far too tall is an empty panel. Either way the fix is
 the heights under .calendar-embed in static/css/style.css.
@@ -41,8 +45,13 @@ LUMA_CALENDAR = 'https://luma.com/sydney-ai-safety-space'
 EMBED = f'https://luma.com/embed/calendar/{CALENDAR_ID}/events?lt=dark&compact=true'
 # What the embed itself loads; with --luma these are let through.
 LUMA_HOSTS = ('luma.com', 'lu.ma', 'lumacdn.com', 'fonts.googleapis.com', 'fonts.gstatic.com')
-DESKTOP = {'viewport': {'width': 1280, 'height': 900}}
-PHONE = {'viewport': {'width': 390, 'height': 844}, 'is_mobile': True, 'has_touch': True}
+# A fixed locale and zone, so results don't depend on this machine; Luma
+# prints "10:00 AM" in en-US.
+BASE = {'locale': 'en-US', 'timezone_id': 'Australia/Sydney'}
+DESKTOP = {**BASE, 'viewport': {'width': 1280, 'height': 900}}
+NARROW = {**BASE, 'viewport': {'width': 641, 'height': 900}}
+PHONE = {**BASE, 'viewport': {'width': 390, 'height': 844}, 'is_mobile': True, 'has_touch': True}
+ZONES = ('Australia/Sydney', 'America/New_York')
 EMPTY_PANEL = 400  # px of frame below Luma's content worth a note
 
 
@@ -66,8 +75,9 @@ def serve(context, allow_luma=False):
     context.route('**/*', route)
 
 
-def load(browser, device, allow_luma=False, javascript=True):
-    context = browser.new_context(java_script_enabled=javascript, **device)
+def load(browser, device, allow_luma=False, javascript=True, zone=None):
+    context = browser.new_context(java_script_enabled=javascript,
+                                  **{**device, **({'timezone_id': zone} if zone else {})})
     serve(context, allow_luma)
     page = context.new_page()
     errors = []
@@ -92,6 +102,9 @@ def check_offline(browser, case):
                                                'els => els.map(e => e.getAttribute("src"))')
             case('Upcoming Events holds one frame, showing our calendar (dark, compact)',
                  len(frames) == 1 and same_embed(frames[0]))
+            sandbox = page.get_attribute('#upcoming iframe', 'sandbox')
+            case('the frame is sandboxed, so Luma can never navigate this page',
+                 sandbox is not None and 'allow-top-navigation' not in sandbox)
             case('no hand-written event rows are left over',
                  page.locator('.event-item, .event-register, .no-events').count() == 0)
         link = page.locator('#upcoming .events-note a')
@@ -118,17 +131,20 @@ def luma_calendar_id():
         html = response.read().decode('utf-8')
     found = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>',
                       html, re.S)
-    if not found:
-        return None
-    return json.loads(found.group(1))['props']['pageProps']['initialData']['data']['calendar']['api_id']
+    try:
+        return json.loads(found.group(1))['props']['pageProps']['initialData']['data']['calendar']['api_id']
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None  # Luma changed its page; the case below says so
 
 
 def check_luma(browser, case, notes):
     found = luma_calendar_id()
     case(f'{LUMA_CALENDAR} is still calendar {CALENDAR_ID} (Luma says {found!r})',
          found == CALENDAR_ID)
-    for label, device in (('desktop', DESKTOP), ('390 px phone', PHONE)):
-        context, page, errors = load(browser, device, allow_luma=True)
+    for (label, device), zone in ((d, z) for d in (('desktop', DESKTOP), ('641 px', NARROW),
+                                                   ('390 px phone', PHONE)) for z in ZONES):
+        label = f'{label}, {zone.split("/")[-1].replace("_", " ")} time'
+        context, page, errors = load(browser, device, allow_luma=True, zone=zone)
         inner = page.frame_locator('#upcoming iframe')
         try:
             inner.locator('text=/ AM| PM|No Upcoming Events/').first.wait_for(timeout=30000)

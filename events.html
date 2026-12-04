@@ -53,11 +53,13 @@
                  compact is Luma's list layout. The frame can't size itself,
                  so its height is set in style.css (.calendar-embed); see
                  README. The link above it is the way in if Luma is slow or
-                 blocked. -->
+                 blocked. The sandbox lets Luma run and open events in a new
+                 tab, but never navigate this page. -->
             <div class="calendar-embed">
                 <iframe
                     src="https://luma.com/embed/calendar/cal-D8aO8zk0eilCwAc/events?lt=dark&amp;compact=true"
-                    title="Upcoming events on our Luma calendar"></iframe>
+                    title="Upcoming events on our Luma calendar"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
             </div>
         </div>
     </section>
