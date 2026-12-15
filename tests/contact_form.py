@@ -10,10 +10,10 @@ are still on.
 
 Run from the repo root (needs uv, or Python with playwright installed):
 
-    uv run --with playwright==1.58.0 python tests/contact_form.py
-    uv run --with playwright==1.58.0 python tests/contact_form.py --shots DIR
+    uv run --with playwright==1.65.3 python tests/contact_form.py
+    uv run --with playwright==1.65.3 python tests/contact_form.py --shots DIR
 
-The first time, `uv run --with playwright==1.58.0 playwright install
+The first time, `uv run --with playwright==1.65.3 playwright install
 chromium webkit`. WebKit (the engine of every iPhone browser) is skipped
 if it is not installed. --shots saves a 390 px screenshot of the form for
 each case.

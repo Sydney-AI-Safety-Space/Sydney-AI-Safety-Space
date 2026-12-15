@@ -17,16 +17,22 @@ too tall, and the rest is an empty panel. Luma groups events by the
 visitor's own day, so a time zone can add day headings, and which zone is
 tallest depends on the events' times. The check below measures Luma's list
 at desktop, 641 px and phone widths, in four time zones round the world,
-and says which; set each height a little above the tallest it prints.
+twice: today's list, and three of our past events moved into the future,
+one a day, with the fullest rows and longest name we have used. The
+heights fit those three (the most listed at once in 2026, conference week
+aside, was two) and Luma's "No Upcoming Events". When
+more are listed, the check fails: for a busy stretch, set each height a
+little above the tallest it prints, and set them back afterwards (it
+notes when a frame is far taller than both lists).
 
 Past Events are written by hand. Once an event has happened, add it as a
 `<div class="work-item">` like the ones there: the date, its title linked
 to its Luma page, the venue, and a line on what happened.
 
 To check the page (the first time, install its browser with
-`uv run --with playwright==1.58.0 playwright install chromium`):
+`uv run --with playwright==1.65.3 playwright install chromium`):
 
-    uv run --with playwright==1.58.0 python tests/events.py --luma
+    uv run --with playwright==1.65.3 python tests/events.py --luma
 
 ## Adding a preview image to a Recent Work entry
 
