@@ -24,9 +24,9 @@ Past Events are written by hand. Once an event has happened, add it as a
 to its Luma page, the venue, and a line on what happened.
 
 To check the page (the first time, install its browser with
-`uv run --with playwright==1.58.0 playwright install chromium`):
+`uv run --with playwright==1.65.3 playwright install chromium`):
 
-    uv run --with playwright==1.58.0 python tests/events.py --luma
+    uv run --with playwright==1.65.3 python tests/events.py --luma
 
 ## Adding a preview image to a Recent Work entry
 

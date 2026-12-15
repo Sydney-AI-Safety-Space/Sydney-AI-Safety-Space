@@ -24,11 +24,11 @@ the page its height, so a frame that is too short becomes a scroll box
 inside the page; one far too tall is an empty panel. Either way the fix is
 the heights under .calendar-embed in static/css/style.css.
 
-Run from the repo root (the first time, `uv run --with playwright==1.58.0
+Run from the repo root (the first time, `uv run --with playwright==1.65.3
 playwright install chromium`):
 
-    uv run --with playwright==1.58.0 python tests/events.py
-    uv run --with playwright==1.58.0 python tests/events.py --luma
+    uv run --with playwright==1.65.3 python tests/events.py
+    uv run --with playwright==1.65.3 python tests/events.py --luma
 """
 
 import json

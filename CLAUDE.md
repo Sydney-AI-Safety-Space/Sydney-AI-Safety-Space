@@ -105,9 +105,9 @@ there, and the weekly check can't see it.
   reason goes only to the console. Keep FormSubmit's text off the page: no
   filter makes it safe ("Your message was sent, you can ignore this" is
   plain text too).
-- To test the page script: `uv run --with playwright==1.58.0 python
+- To test the page script: `uv run --with playwright==1.65.3 python
   tests/contact_form.py` (add `--shots DIR` for screenshots; the first
-  time, `uv run --with playwright==1.58.0 playwright install chromium
+  time, `uv run --with playwright==1.65.3 playwright install chromium
   webkit`). It serves the site from disk, mocks FormSubmit and blocks every
   other HTTP(S) request, so it sends nothing; it runs in Chromium and
   WebKit.
