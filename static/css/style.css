@@ -462,11 +462,15 @@ ul {
 }
 
 /* Luma's calendar feed. Luma never tells the page how tall its content
-   is, so the frame has a fixed height: tall enough for conference week's
-   seven events in any time zone (Luma groups them by the visitor's day,
-   and New York's six days are the tallest), without a scroll box inside
-   the page, with some 40px to spare for font differences. With fewer events Luma's background fills the rest. README
-   says how to re-measure. */
+   is, so the frame has a fixed height: tall enough for three events on
+   three days in any time zone (Luma groups them by the visitor's day),
+   each with a badge, a place and a two-line name, and for Luma's "No
+   Upcoming Events", without a scroll box inside the page, with some 40px
+   to spare for font differences. With fewer events
+   Luma's background fills the rest; with more, the rest scroll inside the
+   frame, so raise the heights for a busy stretch (conference week's eight
+   needed 1229px and 1541px) and set them back after. README says how to
+   re-measure. */
 /* Full width on phones too, where the column layout would otherwise
    shrink the section to its text and the frame to its default 300px. */
 #upcoming .content {
@@ -476,7 +480,7 @@ ul {
 .calendar-embed iframe {
     display: block;
     width: 100%;
-    height: 1200px;
+    height: 620px;
     border: 0;
     border-radius: 8px;
     background-color: #232323; /* Luma's dark background, while it loads */
@@ -749,6 +753,6 @@ ul {
     }
 
     .calendar-embed iframe {
-        height: 1420px;
+        height: 700px;
     }
 }
