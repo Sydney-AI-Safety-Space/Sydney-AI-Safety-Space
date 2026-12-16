@@ -15,7 +15,7 @@ Run from the repo root (needs uv, or Python with playwright installed):
 
 The first time, `uv run --with playwright==1.65.3 playwright install
 chromium webkit`. WebKit (the engine of every iPhone browser) is skipped
-if it is not installed. --shots saves a 390 px screenshot of the form for
+if it can't run. --shots saves a 390 px screenshot of the form for
 each case.
 """
 
@@ -298,8 +298,9 @@ def main():
             try:
                 failures += [f'{label}: {f}' for f in run(browser_type, device, shots, label)]
             except Exception as e:
-                if label == 'webkit-iphone' and 'Executable doesn' in str(e):
-                    print('  skipped: WebKit is not installed')
+                if label == 'webkit-iphone' and ("Executable doesn't exist" in str(e) or
+                                                 'missing dependencies' in str(e)):
+                    print('  skipped: WebKit is not installed, or not all of it')
                 else:
                     raise
     print('\nall passed' if not failures else '\nFAILED:\n  ' + '\n  '.join(failures))
