@@ -1,7 +1,7 @@
 """Checks for the photos on the site, and for photos.html's viewer.
 
-Files: every photo in static/ holds no camera metadata (location above
-all); every photo the page names exists; the menu is the same on every
+Files: no photo in static/ holds a location, and those in static/photos/
+hold no metadata at all; every photo the page names exists; the menu is the same on every
 page. Browser: the photos load, nothing runs off the side, and a photo
 opens, steps on and back, and closes. Files are served from this repo and
 every other request is blocked.
@@ -33,14 +33,18 @@ def case(name, ok, detail=''):
 
 
 def metadata(path):
-    """What a JPEG carries beside its picture. Colour profiles and an Exif
-    block with no location are harmless; GPS, XMP and anything after the
-    picture (phones hide a second image there) are not."""
+    """What a JPEG carries beside its picture. In static/photos/ nothing may
+    be there but the plain JFIF header. The older pictures in static/ hold a
+    harmless Exif block and colour profile, so there only a location, XMP
+    and anything after the picture (phones hide a second image there) count."""
     data, i, found = path.read_bytes(), 2, []
+    strict = path.parent.name == 'photos'
     while data[i] == 0xFF and data[i + 1] != 0xDA:
         size = int.from_bytes(data[i + 2:i + 4], 'big')
         body = data[i + 4:i + 2 + size]
-        if data[i + 1] == 0xE1 and not body.startswith(b'Exif\0\0'):
+        if strict and (0xE1 <= data[i + 1] <= 0xEF or data[i + 1] == 0xFE):
+            found.append(f'a {data[i + 1]:X} block: {body[:10]}')
+        elif data[i + 1] == 0xE1 and not body.startswith(b'Exif\0\0'):
             found.append('XMP')
         elif data[i + 1] == 0xE1:
             order = 'little' if body[6:8] == b'II' else 'big'
@@ -57,9 +61,10 @@ def metadata(path):
 
 def check_files():
     print('files')
-    photos = sorted((ROOT / 'static').rglob('*.jp*g'))
+    photos = sorted(p for p in (ROOT / 'static').rglob('*')
+                    if p.suffix.lower() in ('.jpg', '.jpeg'))
     bad = {str(p.relative_to(ROOT)): m for p in photos if (m := metadata(p))}
-    case(f'no camera metadata in {len(photos)} photos', photos and not bad, bad)
+    case(f'no location in {len(photos)} photos, nothing at all in static/photos/', photos and not bad, bad)
     html = (ROOT / 'photos.html').read_text()
     named = set(re.findall(r'(?:href|src)="(static/[^"]+\.jpg)"', html))
     missing = [n for n in named if not (ROOT / n).is_file()]
@@ -85,6 +90,17 @@ def check_browser(browser, label, device, shots):
     context = browser.new_context(**device)
     context.route('**/*', serve)
     page = context.new_page()
+    # While its photos are still on their way (held back here, not refused,
+    # which would show their alt text) the grid must already be full width: in
+    # a narrow one every photo is on screen, so a phone loads them all.
+    held = browser.new_context(viewport={'width': 390, 'height': 844})
+    held.route('**/*', lambda r: None if r.request.resource_type == 'image' else serve(r))
+    empty = held.new_page()
+    empty.goto(SITE + '/photos.html', wait_until='domcontentloaded')
+    width = empty.locator('.photo-grid').evaluate('g => g.clientWidth')
+    case('on a phone the grid is full width before its photos load', width > 340, width)
+    held.close()
+
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(SITE + '/photos.html')
@@ -94,14 +110,16 @@ def check_browser(browser, label, device, shots):
         links.nth(i).scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('.photo-grid img'))"
                            ".every(i => i.complete && i.naturalWidth)")
-    case(f'all {count} photos load', True)
     for width in WIDTHS:
         page.set_viewport_size({'width': width, 'height': 800})
         page.evaluate('scrollTo(0, 0)')
         wide = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
         rows = page.evaluate("new Set(Array.from(document.querySelectorAll('.site-nav a'))"
                              ".map(a => a.offsetTop)).size")
-        case(f'{width}px: nothing runs off the side, menu on one line', wide <= 0 and rows == 1, (wide, rows))
+        # At 360px the menu fits in a phone's own fonts, but not in every font
+        # a test machine may have, so only its overflow is checked there.
+        case(f'{width}px: nothing runs off the side, menu on one line',
+             wide <= 0 and (rows == 1 or width < 375), (wide, rows))
         if shots:
             page.screenshot(path=shots / f'{label}-{width}.png', full_page=True)
 

@@ -557,8 +557,10 @@ ul {
    needed 1229px and 1541px) and set them back after. README says how to
    re-measure. */
 /* Full width on phones too, where the column layout would otherwise
-   shrink the section to its text and the frame to its default 300px. */
-#upcoming .content {
+   shrink the section to its text: the frame to its default 300px, and
+   the photos, until they load, to a narrow stack that loads all at once. */
+#upcoming .content,
+#photos .content {
     width: 100%;
 }
 
