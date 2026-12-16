@@ -11,9 +11,13 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
 
 ## Project Structure
 
-- `index.html`, `members.html`, `events.html`, `work.html` - the four pages
+- `index.html`, `members.html`, `events.html`, `work.html`, `photos.html` -
+  the five pages (each has its own copy of the menu)
 - `static/css/style.css` - Dark theme stylesheet with CSS variables
+- `static/photos/` - the photos only `photos.html` uses
 - `tests/contact_form.py` - browser test for the contact form's page script
+- `tests/photos.py` - checks for the photos (no metadata, no broken or unused
+  file), the menu on every page, and the photo viewer
 - `static/favicon.ico` - Site favicon
 - `static/logo-mark.png`, `static/share-image.png`,
   `static/apple-touch-icon.png`, `static/logo.svg` - logo images (below)
@@ -41,6 +45,16 @@ and `twitter:description` hold the same sentence on every page), with
 an `og:title` copied from its `<title>`; a new page needs them too.
 Link previews are cached by image URL, so a changed share image needs a
 new file name.
+
+## Photos
+This repository is public, so a photo is published when its branch is
+pushed, not when the PR is merged. Get Hunter's yes to the exact photos
+first, and show him on a private page, not in a PR.
+- Look at each photo at the size it will have: a name badge, an email or a
+  meeting link on a screen, someone's work on a monitor, a child.
+- Save it from its pixels alone (README, "Adding a photo"). Phones put the
+  place it was taken in the file, and resizing alone can keep it.
+- `alt` says what is happening, never who someone is.
 
 ## Development
 

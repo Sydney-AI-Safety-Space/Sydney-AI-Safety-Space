@@ -34,6 +34,37 @@ To check the page (the first time, install its browser with
 
     uv run --with playwright==1.65.3 python tests/events.py --luma
 
+## Adding a photo
+
+`photos.html` shows each photo cropped to 4:3 (16:9 with `class="photo-wide"`,
+which takes a whole row) and opens the full one on a tap. This repository is
+public: pushing a branch publishes its photos, so first ask the people in them.
+
+1. Make the two sizes, with the location and other camera data left behind
+   (change `NAME` and the path; a `.heic` needs `--with pillow-heif` and
+   `import pillow_heif; pillow_heif.register_heif_opener()` as well):
+
+       uv run --no-project --with pillow python - ~/Desktop/photo.jpg NAME <<'EOF'
+       import io, sys
+       from PIL import Image, ImageCms, ImageOps
+       photo = Image.open(sys.argv[1])
+       profile = photo.info.get('icc_profile')
+       photo = ImageOps.exif_transpose(photo).convert('RGB')
+       if profile:
+           photo = ImageCms.profileToProfile(photo, io.BytesIO(profile), ImageCms.createProfile('sRGB'))
+       for end, side, quality in ('', 1400, 80), ('-small', 800, 74):
+           copy = photo.copy()
+           copy.thumbnail((side, side))
+           pixels = Image.frombytes('RGB', copy.size, copy.tobytes())
+           pixels.save(f'static/photos/{sys.argv[2]}{end}.jpg', quality=quality, optimize=True, progressive=True)
+       EOF
+
+2. Copy one of the `<a>` lines in `photos.html` and change its two file names
+   and its `alt`. An even number of photos between the wide ones leaves no gap.
+3. Check it (no camera data, no missing or unused file, the viewer works):
+
+       uv run --with playwright==1.65.3 python tests/photos.py
+
 ## Adding a preview image to a Recent Work entry
 
 Entries on `work.html` can show a faint screenshot of the work when hovered.
