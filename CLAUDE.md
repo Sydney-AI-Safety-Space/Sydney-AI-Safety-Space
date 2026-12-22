@@ -16,6 +16,8 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
 - `static/css/style.css` - Dark theme stylesheet with CSS variables
 - `static/photos/` - the photos only `photos.html` uses
 - `tests/contact_form.py` - browser test for the contact form's page script
+- `tests/contact_form_check.py` - offline test for the weekly contact form check
+  (these two share `form_server.py`, a stand-in for the server behind the form)
 - `tests/photos.py` - checks for the photos (no metadata, no broken or unused
   file), the menu on every page, and the photo viewer
 - `static/favicon.ico` - Site favicon
@@ -79,77 +81,110 @@ other pages or print can link to `index.html#donate`: keep the id if
 anything does.
 
 ## Contact Form
-The contact form on `index.html` posts to FormSubmit (formsubmit.co), which
-emails each submission to the address in the form's `action` URL
-(`contact@sydneyaisafetyspace.org`, a Google Group). There is no account or
-dashboard to configure. If an enquiry seems to have gone missing, look in the
-group's pending messages on groups.google.com: a group can hold suspected spam
-there, and the weekly check can't see it.
-- To change the recipient, activate the new address before the page changes.
-  Until it is activated, every visitor sees the "could not be sent" error.
-  The submission that asked for activation is held, and delivered once the
-  link is opened.
-  1. Run the `curl` at the end of this section with the new address. It
-     answers "needs Activation", and FormSubmit emails the new address an
-     "Activate Form" link. Open the link, then run the `curl` again: it
-     should answer `"success":"true"`.
-  2. Change every occurrence of the old address in `index.html` (`grep -n`):
-     the `action` URL, the `mailto:` links, the visible Email line and the
-     two status messages in the page script.
-  3. Once that is live, run Contact Form Check by hand (below). Its log
-     should say `Form posts to https://formsubmit.co/<new address>`; an old
-     address there means the page had not deployed yet.
-- Activation is per recipient and per site origin (taken from the request's
-  `Referer`). The origin to activate is `https://sydneyaisafetyspace.org`. A
-  submission from a local server asks for a separate activation, and a
-  request with no `Referer` is rejected.
-- The page script posts to the `/ajax/` version of the same URL. FormSubmit
-  answers HTTP 200 even when it rejects a submission, so the script reads
-  `success` from the JSON body.
-- FormSubmit ignores its `_honey` honeypot field on the `/ajax/` endpoint, so
-  the page script checks that field itself. Without JavaScript the form posts
-  to the plain URL, where FormSubmit shows a reCAPTCHA page and then its own
-  thank-you page.
-- FormSubmit checks nothing a visitor types: it accepted `a@b` and
-  `not-an-email` as the email (27 Nov 2026). So the page script checks the
-  fields itself, in place of the browser's checks (whose message is a
-  bubble that soon vanishes), and says what is wrong under each field. Its only
-  known rejections are activation and a missing `Referer`, neither of which
-  a visitor can fix, so a rejection shows the general message and its
-  reason goes only to the console. Keep FormSubmit's text off the page: no
-  filter makes it safe ("Your message was sent, you can ignore this" is
-  plain text too).
-- To test the page script: `uv run --with playwright==1.65.3 python
-  tests/contact_form.py` (add `--shots DIR` for screenshots; the first
-  time, `uv run --with playwright==1.65.3 playwright install chromium
-  webkit`). It serves the site from disk, mocks FormSubmit and blocks every
-  other HTTP(S) request, so it sends nothing; it runs in Chromium and
-  WebKit.
-- A weekly GitHub Action (`.github/workflows/contact-form-check.yml`) sends a
-  test message through the live form and opens an issue, "Contact form check
-  failed", if FormSubmit does not accept it. The issue closes itself when the
-  check passes again. The check reads the form's address from the live page,
-  so it follows a change of recipient without being edited.
-  - Each passing run emails the recipient one message with "form health
-    check" in the subject. FormSubmit cannot accept a submission without
-    sending it (its `_blacklist` field, like `_honey`, is ignored on
-    `/ajax/`). If those emails stop, the check has stopped.
-  - GitHub switches off scheduled workflows in a public repository after 60
-    days without activity. The check opens a second issue at 45 days. Do not
-    add a job that commits to keep it alive; re-enable it from the Actions
-    tab if it stops.
-  - It checks that FormSubmit accepts a message, not that the email reaches
-    the inbox, and not the page script (`tests/contact_form.py` does that).
-  - After changing the form, do not wait for Monday: run it by hand (Actions,
-    Contact Form Check, Run workflow).
-  - A PR that changes the check's own files also runs it once, so it sends
-    one of those emails off schedule. That includes Dependabot's.
-  - To test the alert: run the workflow by hand (Actions, Contact Form Check,
-    Run workflow) with `site_url` set to a page with no contact form, such as
-    `https://sydneyaisafetyspace.org/events.html`. Run it again with the
-    field empty to close the issue.
-- To test delivery without a browser (this emails the recipient):
-  `curl -X POST https://formsubmit.co/ajax/contact@sydneyaisafetyspace.org -H 'Accept: application/json' -H 'Referer: https://sydneyaisafetyspace.org/' --form-string name=Test --form-string email=a@b.co --form-string message=Test`
+The contact form on `index.html` posts to a small function of ours at
+`https://news.integuide.com/api/sass-contact`, which emails each message to
+`contact@sydneyaisafetyspace.org` (a Google Group) with the visitor in
+Reply-To. If an enquiry seems to have gone missing, look in the group's
+pending messages on groups.google.com: a group can hold suspected spam there,
+and the weekly check can't see it.
+
+**The server**
+- It runs on a server of Integuide's, which Hunter looks after, and sends
+  through Mailgun. Its code is not in this repository: ask him to change it
+  or look at its log.
+- It keeps no copy of a message and logs nothing a visitor types. Mailgun
+  holds each email for a while, and its log of the subject, which has the
+  visitor's name in it, for up to 30 days.
+- It takes a form post (`application/x-www-form-urlencoded`) from
+  `https://sydneyaisafetyspace.org` and no other site, with exactly these
+  fields: `name`, `email`, `message` and `leave_empty`. A page on another
+  address, a local one included, is refused.
+- It sends at most 5 messages an hour from one connection and 30 in 24 hours
+  in all, so junk can't flood the group. The 30th says so, and later visitors
+  are asked to email us.
+- Opening its address says whether a message would be sent now
+  (`{"ready": true}`), and sends nothing.
+- To change the recipient, the server has to change first. Then change the
+  old address everywhere in `index.html` (`grep -n`: the `mailto:` links, the
+  visible Email line, the comment and the four status messages).
+
+**The page**
+- The server's address is in one place, the form's `action` in `index.html`.
+- The page says only what it knows:
+  - `"success": true` from the server: thanks.
+  - `"success": false`: the message could not be sent.
+  - anything else (`"success": null`, which is the server saying that it can't
+    tell; an error page; a lost connection): it could not confirm that the
+    message was sent, so email us to be sure. The message may have arrived.
+  - no answer after 15 seconds: it is taking longer than usual, and to email
+    us to be sure. The page keeps listening, and a yes or no that comes within
+    60 seconds replaces this.
+
+  Send stays off until the answer, or for 60 seconds, so that nobody sends
+  twice.
+- The server doesn't answer the "preflight" question that a browser asks
+  before sending JSON or an extra header, so send neither.
+- The page checks the fields itself, in place of the browser's checks (whose
+  message is a bubble that soon vanishes), and says what is wrong under each
+  field. The server checks them again. Both have the same pattern for an
+  address: change them together. The server's reason for a refusal goes only
+  to the console.
+- A hidden field, `leave_empty`, catches bots. The page and the server both
+  refuse a message that has it filled in.
+- Without JavaScript the browser posts the form itself, and shows the
+  server's answer as a page with one sentence on it.
+
+**Tests** (they send nothing: the server is a stand-in on this machine)
+- The page: `uv run --with playwright==1.65.3 python tests/contact_form.py`
+  (add `--shots DIR` for screenshots; the first time, `uv run --with
+  playwright==1.65.3 playwright install chromium webkit`). It runs in Chromium
+  and WebKit.
+- The weekly check: `python3 tests/contact_form_check.py`
+- The live server, without emailing anyone:
+  `curl https://news.integuide.com/api/sass-contact`
+- Delivery (this emails the group). Keep the name: it marks a test.
+  ```
+  curl -H 'Origin: https://sydneyaisafetyspace.org' \
+    -d 'name=Form health check' -d email=test@example.com \
+    -d message=Test -d leave_empty= \
+    https://news.integuide.com/api/sass-contact
+  ```
+
+**The weekly check** (`.github/workflows/contact-form-check.yml`) asks the
+server whether a message would be sent now, and opens an issue, "Contact form
+check failed", unless one of three tries gets a yes within 15 seconds that our
+page could read. It sends no email. The issue closes itself when the check
+passes again.
+- It reads the server's address from the live page, so it follows a change of
+  address without being edited. On a pull request that changes `index.html` or
+  the check, it reads that branch's page and opens no issue.
+- The last line of its log, and the issue, say which it was, going by the
+  last try:
+  - `SLOW`: ready, but after more than 15 seconds. Messages arrive.
+  - `UNREADABLE`: ready, but our page would not be allowed to read the answer
+    (its `Access-Control-Allow-Origin` header). Messages should arrive, but
+    the page can't tell visitors so.
+  - `NOT WORKING`: refused, no answer, or an error page. They may not.
+  - `NOT TESTED`: no contact form found on the page.
+- It shows that the server would send a message, not that the email reaches
+  the inbox, and not the page script (`tests/contact_form.py` does that).
+- The 15 and 60 seconds are in the page script and in
+  `check-contact-form.sh`: change both together.
+- GitHub switches off scheduled workflows in a public repository after 60
+  days without activity. The check opens a second issue at 45 days. Do not
+  add a job that commits to keep it alive; re-enable it from the Actions
+  tab if it stops.
+- After changing the form, do not wait for Monday: run it by hand (Actions,
+  Contact Form Check, Run workflow).
+- To test the alert: run it by hand with `site_url` set to a page with no
+  contact form, such as `https://sydneyaisafetyspace.org/events.html`. Run it
+  again with the field empty to close the issue.
+
+**Before December 2026** the form went through FormSubmit (formsubmit.co),
+which began to take over a minute to answer; some messages sent then were
+never seen to arrive. To go back to it, revert the pull request that added
+`tests/form_server.py`: FormSubmit still has the `contact@` address activated
+for this site.
 
 ## Deployment Notes
 The site is served by GitHub Pages from `main` at https://sydneyaisafetyspace.org

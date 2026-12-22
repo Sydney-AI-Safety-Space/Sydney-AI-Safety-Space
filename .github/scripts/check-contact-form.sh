@@ -1,31 +1,39 @@
 #!/usr/bin/env bash
-# Checks that the contact form on the live site can still send a message.
+# Checks that the contact form on the live site can send a message.
 #
-# It reads the form's address from the live page, then submits a test message
-# the way the page script does: to FormSubmit's /ajax/ endpoint, as a request
-# from the site. Every run that passes emails the form's recipient one message
-# with "form health check" in the subject. FormSubmit has no way to accept a
-# submission without sending it.
+# It reads the form's address from the page, then opens that address, which
+# says whether a message would be sent now. That sends none, so this emails
+# nobody, and asking again is harmless. It does not show that an email reaches
+# the inbox.
 #
-# Exits 0 if FormSubmit accepted the message, 1 otherwise, with the reason on
-# the last line of output. See "Contact Form" in CLAUDE.md.
+# The last line of output starts with the result:
+#   OK           ready, and answered before the page would have said it was slow
+#   SLOW         ready, but later than that
+#   UNREADABLE   ready, but our page would not be allowed to read the answer
+#   NOT WORKING  no such answer: refused, unreachable, or something else there
+#   NOT TESTED   no contact form on the page
+# One OK in three tries is enough. Without one, the last try decides.
+# Exits 0 for OK, 1 for the rest. See "Contact Form" in CLAUDE.md.
 set -euo pipefail
 
 SITE_URL="${SITE_URL:-https://sydneyaisafetyspace.org/}"
+# In seconds, the same as SLOW_AFTER and GIVE_UP_AFTER in the page script.
+SLOW_AFTER="${SLOW_AFTER:-15}"
+GIVE_UP_AFTER="${GIVE_UP_AFTER:-60}"
 ATTEMPTS="${ATTEMPTS:-3}"
 RETRY_DELAY="${RETRY_DELAY:-30}"
-USER_AGENT="Mozilla/5.0 (compatible; sass-contact-form-check)"
+ORIGIN="https://sydneyaisafetyspace.org"
 
-fail() {
-    echo "FAILED: $*"
-    exit 1
+finish() {
+    echo "$1: $2"
+    [[ "$1" == OK ]]
+    exit
 }
 
 # Retried, so one blip in GitHub Pages does not raise a week-long alarm.
 page=$(curl --fail --silent --show-error --location --max-time 30 \
-    --retry 2 --retry-all-errors \
-    --user-agent "$USER_AGENT" "$SITE_URL") ||
-    fail "could not load $SITE_URL"
+    --retry 2 --retry-all-errors "$SITE_URL") ||
+    finish "NOT TESTED" "could not load $SITE_URL"
 
 # The first <form class="contact-form"> on the page, whatever order its
 # attributes are in.
@@ -44,42 +52,41 @@ FormFinder().feed(sys.stdin.read())
 ' <<<"$page")
 
 [[ -n "$action" ]] ||
-    fail "$SITE_URL has no <form class=\"contact-form\"> with an action"
-[[ "$action" == *formsubmit.co/* ]] ||
-    fail "the form posts to $action, which is not FormSubmit; this check needs updating"
-
-# The same rewrite the page script does.
-endpoint="${action/formsubmit.co\//formsubmit.co/ajax/}"
+    finish "NOT TESTED" "$SITE_URL has no <form class=\"contact-form\"> with an action"
 echo "Form posts to $action"
 
-run_url="${GITHUB_SERVER_URL:-}${GITHUB_SERVER_URL:+/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID}"
-message="Automatic weekly check that the website contact form still delivers. No action needed.
-If these emails stop arriving, the check has stopped running: see Contact Form in CLAUDE.md.
-${run_url:+Sent by $run_url}"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
 
-# --form-string, not --form: --form gives ";" and a leading "@" or "<" a
-# special meaning, which would silently cut a message that contained them.
-answer=""
 for attempt in $(seq 1 "$ATTEMPTS"); do
-    answer=$(curl --silent --show-error --max-time 30 \
-        --user-agent "$USER_AGENT" \
-        --header "Accept: application/json" \
-        --header "Referer: $SITE_URL" \
-        --form-string "name=Form health check" \
-        --form-string "email=no-reply@sydneyaisafetyspace.org" \
-        --form-string "message=$message" \
-        --form-string "_subject=Sydney AI Safety Space - form health check (automatic)" \
-        --form-string "_template=table" \
-        --form-string "_honey=" \
-        "$endpoint" 2>&1) || true
-    # FormSubmit answers HTTP 200 even when it rejects a submission; the
-    # verdict is "success" in the JSON body.
-    if [[ "$(jq -r '.success // empty' <<<"$answer" 2>/dev/null)" == "true" ]]; then
-        echo "OK: FormSubmit accepted the test message (attempt $attempt)."
-        exit 0
+    (( attempt == 1 )) || sleep "$RETRY_DELAY"
+    : >"$work/body"
+    : >"$work/headers"
+    timing=$(curl --silent --show-error --proto '=http,https' --max-time "$GIVE_UP_AFTER" \
+        --header "Origin: $ORIGIN" \
+        --output "$work/body" --dump-header "$work/headers" --stderr "$work/error" \
+        --write-out '%{http_code} %{time_total}' "$action") || true
+    read -r code seconds <<<"$timing"
+    ready=$(jq -r 'objects | .ready == true' "$work/body" 2>/dev/null) || true
+    # A browser lets our page read the answer only if this header names our
+    # site, or any site.
+    readable=$(tr -d '\r' <"$work/headers" |
+        sed -n 's/^access-control-allow-origin: *//Ip')
+    # One line of what came back: outside text, bound for a GitHub issue.
+    answer=$(head -c 300 "$work/body" | tr -s '[:cntrl:]' ' ')
+    result="HTTP $code after $seconds s: ${answer:-$(tr -s '[:cntrl:]' ' ' <"$work/error")}"
+
+    if [[ "$code" != 200 || "$ready" != true ]]; then
+        verdict="NOT WORKING"
+    elif [[ "$readable" != "$ORIGIN" && "$readable" != "*" ]]; then
+        verdict="UNREADABLE"
+    elif (( ${seconds%.*} >= SLOW_AFTER )); then
+        verdict="SLOW"
+    else
+        verdict="OK"
     fi
-    echo "Attempt $attempt of $ATTEMPTS was not accepted: ${answer:0:300}"
-    [[ "$attempt" == "$ATTEMPTS" ]] || sleep "$RETRY_DELAY"
+    echo "Attempt $attempt of $ATTEMPTS, $verdict: $result"
+    [[ "$verdict" != OK ]] || break
 done
 
-fail "FormSubmit did not accept a message for $action. Its last answer: ${answer:0:300}"
+finish "$verdict" "$result"

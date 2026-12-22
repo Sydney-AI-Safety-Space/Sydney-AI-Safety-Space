@@ -191,6 +191,14 @@ h1, h2, h3 {
     text-decoration: none;
 }
 
+/* Send waits for an answer, which can take a minute: look switched off */
+.contact-form button:disabled {
+    border-color: var(--border-color);
+    color: var(--text-color);
+    opacity: 0.5;
+    cursor: default;
+}
+
 /* The supporters section's closing line and the Donate buttons read as
    one block: the line sits as close to the buttons as they sit to each
    other. */
@@ -225,6 +233,11 @@ h1, h2, h3 {
 .form-status-error,
 .field-error {
     color: #ff9d9d;
+}
+
+/* Not a failure, but it needs to be noticed */
+.form-status-slow {
+    color: var(--text-color);
 }
 
 /* The link is the visitor's fallback, so it must read as a link. In the
