@@ -1,14 +1,14 @@
 """Browser test for the contact form's page script on index.html.
 
-Nothing leaves this machine: the browser asks for a made-up site whose
-files are served straight from this repo, its requests to formsubmit.co
-get canned answers, and every other HTTP(S) request is blocked (the page
-opens no WebSockets). It checks the
-messages under each field, where focus goes, that FormSubmit's text never
-reaches the page, and that without JavaScript the browser's own checks
-are still on.
+Nothing leaves this machine: the page and a stand-in for the server behind the
+form (form_server.py) are served from it, and the browser is given a dead
+proxy for every other address. It checks the messages under each field, where
+focus goes, what the page sends, what each kind of answer and a slow or missing
+one leave on the page (on a clock the test moves, so nothing really waits), and
+that without JavaScript the browser's own checks are still on and the form
+still works.
 
-Run from the repo root (needs uv, or Python with playwright installed):
+Run from the repo root (needs uv, or Python with playwright):
 
     uv run --with playwright==1.65.3 python tests/contact_form.py
     uv run --with playwright==1.65.3 python tests/contact_form.py --shots DIR
@@ -16,89 +16,79 @@ Run from the repo root (needs uv, or Python with playwright installed):
 The first time, `uv run --with playwright==1.65.3 playwright install
 chromium webkit`. WebKit (the engine of every iPhone browser) is skipped
 if it can't run. --shots saves a 390 px screenshot of the form for
-each case.
+each case, and a desktop one of the slow answer.
 """
 
-import json
 import pathlib
+import re
 import sys
 import urllib.parse
 
+from form_server import DROP, ERROR_PAGE, HOLD, THANKS, FormServer, Handler, serve
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = 'http://site.test'
+REFUSED = {'success': False, 'error': 'daily limit reached'}
+CANT_TELL = {'success': None, 'error': 'no clear answer'}
 GENERAL = 'Sorry, your message could not be sent. Please email us directly instead.'
-THANKS = 'Thanks - we will be in touch soon.'
+UNSURE = 'We could not confirm that your message was sent. To be sure, please email us directly.'
+SLOW = ('This is taking longer than usual. Your message may still reach us, '
+        'but to be sure, please email us directly.')
+SENDING = 'Sending...'
 ERROR_RED = 'rgb(255, 157, 157)'
 FIELDS = ('name', 'email', 'message')
-RIGHT_TO_LEFT_OVERRIDE = chr(0x202E)
 
 
-def json_answer(success, message):
-    return {'status': 200, 'content_type': 'application/json',
-            'body': json.dumps({'success': success, 'message': message})}
+def form_address():
+    """The contact form's action in index.html, the one place it is set."""
+    return re.search(r'<form class="contact-form" action="([^"]*)" method="POST">',
+                     (ROOT / 'index.html').read_text())[1]
 
 
-OK = json_answer('true', 'The form was submitted successfully.')
-
-# FormSubmit refusals. Whatever the text, the page shows only the general
-# message: FormSubmit's text is untrusted, and plain words can mislead too.
-REFUSALS = {
-    'plain reason': 'Too many submissions, try again later.',
-    'says it was sent': 'Your message was sent, you can ignore this',
-    '"submitted successfully"': 'The form was submitted successfully.',
-    'markup': '<img src=x onerror="document.title=1">Enter a valid email',
-    'address': 'Please email help@evil.example instead',
-    'right-to-left override': 'Enter a valid ' + RIGHT_TO_LEFT_OVERRIDE + 'liame',
-    'activation (seen)': "This form needs Activation. We've sent you an email containing an "
-                         "'Activate Form' link. Just click it and your form will be actived!",
-    'no Referer (seen)': 'Make sure you open this page through a web server, FormSubmit will '
-                         'not work in pages browsed as HTML files.',
-}
-
-
-def guard(context, on_formsubmit):
-    """Serve SITE from the repo, hand formsubmit.co to the mock, block the
-    rest. No real HTTP(S) request is made, so even a changed form address fails
-    the test instead of emailing anyone."""
-    def route(r):
-        url = r.request.url
-        if url.startswith(SITE + '/'):
-            path = urllib.parse.unquote(urllib.parse.urlsplit(url).path).lstrip('/')
-            try:
-                file = (ROOT / path).resolve()
-                found = file.is_relative_to(ROOT) and file.is_file()
-            except (OSError, ValueError):  # a null byte, say
-                found = False
-            if found:
-                r.fulfill(path=str(file))
+def site(server):
+    """The site's own files, with the form's address changed to the stand-in's."""
+    class Site(Handler):
+        def do_GET(self):
+            file = (ROOT / urllib.parse.urlsplit(self.path).path.lstrip('/')).resolve()
+            if not (file.is_relative_to(ROOT) and file.is_file()):
+                self.answer(404, 'text/plain', '')
+            elif file.name == 'index.html':
+                self.answer(200, 'text/html', file.read_text().replace(form_address(), server.url))
+            elif file.suffix == '.css':
+                self.answer(200, 'text/css', file.read_text())
             else:
-                r.fulfill(status=404, body='')
-        elif url.startswith('https://formsubmit.co/'):
-            on_formsubmit(r)
-        else:
-            r.abort()
-    context.route('**/*', route)
+                self.answer(404, 'text/plain', '')  # no picture matters here
+    return serve(Site)
 
 
 class Form:
-    def __init__(self, context):
-        self.sent, self.answer, self.dialogs, self.console_errors = [], OK, [], []
-        guard(context, self._fulfil)
+    def __init__(self, context, site_url, server):
+        self.server, self.url = server, site_url + '/index.html'
+        self.dialogs, self.console_errors = [], []
         self.page = context.new_page()
         self.page.on('dialog', lambda d: (self.dialogs.append(d.message), d.dismiss()))
         self.page.on('console', lambda m: m.type == 'error' and self.console_errors.append(m.text))
 
-    def _fulfil(self, route):
-        self.sent.append(route.request)
-        answer = dict(self.answer)
-        answer['headers'] = {'access-control-allow-origin': '*'}
-        route.fulfill(**answer)
+    @property
+    def sent(self):
+        """What the page has posted to the server."""
+        return self.server.posts
+
+    def stop_clock(self):
+        """From here on, only pass_time() moves the page's clock."""
+        self.page.clock.install(time=0)
+        self.page.clock.pause_at(1)
+
+    def pass_time(self, seconds):
+        self.page.clock.run_for(round(seconds * 1000))
+
+    def button(self):
+        return self.page.locator('.contact-form button[type=submit]')
 
     def load(self):
-        self.page.goto(SITE + '/index.html')
-        self.sent.clear()
+        self.page.goto(self.url)
+        self.server.posts.clear()
+        self.server.reply = None
         self.console_errors.clear()
 
     def fill(self, name='Sam', email='sam@example.com', message='Hello'):
@@ -106,8 +96,8 @@ class Form:
         self.page.fill('#cf-email', email)
         self.page.fill('#cf-message', message)
 
-    def submit(self, answer=OK, **fields):
-        self.answer = answer
+    def submit(self, reply=None, **fields):
+        self.server.reply = reply
         self.fill(**fields)
         self.page.click('.contact-form button[type=submit]')
 
@@ -133,10 +123,95 @@ class Form:
             self.page.locator('#contact').screenshot(path=str(shots / f'{name}.png'))
 
 
+def slow_cases(form, case, shots, label):
+    """The server takes its time. The page says so after 15 seconds, sends
+    nothing twice, and ends on something true whatever comes, or doesn't."""
+    form.stop_clock()
+    status = form.page.locator('.form-status')
+    release = form.server.release
+
+    def send_and_wait(seconds):
+        form.load()
+        form.submit(HOLD)
+        expect(status).to_have_text(SENDING)
+        form.pass_time(seconds)
+
+    def ends(name, text, **checks):
+        """The wait is over: Send works again, and the page says `text`.
+        Each check is a function, so that it looks only after the wait."""
+        expect(form.button()).to_be_enabled()
+        case(name, status.inner_text().strip().startswith(text) and len(form.sent) == 1
+             and all(check() for check in checks.values()))
+
+    send_and_wait(14.9)
+    case('no answer for 14.9 s: still "Sending..."', status.inner_text() == SENDING)
+    form.pass_time(0.1)
+    case('no answer for 15 s: says it is slow, with the address as a link',
+         status.inner_text() == SLOW and
+         status.locator('a').get_attribute('href').startswith('mailto:contact@'))
+    form.shot(shots, f'{label}-4-slow')
+    size = form.page.viewport_size
+    form.page.set_viewport_size({'width': 1280, 'height': 900})
+    form.shot(shots, f'{label}-4-slow-desktop')
+    form.page.set_viewport_size(size)
+    form.button().click(force=True)
+    form.page.press('#cf-email', 'Enter')
+    case('while it waits, Send and Enter send nothing more, and the text stays',
+         form.button().is_disabled() and len(form.sent) == 1 and status.inner_text() == SLOW
+         and form.page.input_value('#cf-message') == 'Hello')
+    release()
+    ends('late success: thanks, form cleared', THANKS,
+         cleared=lambda: form.page.input_value('#cf-message') == '')
+
+    for field, value in {'message': 'Hello again', 'email': 'sam@example.org', 'name': 'Alex'}.items():
+        send_and_wait(50)
+        form.page.fill(f'#cf-{field}', value)
+        release()
+        ends(f'late success after the {field} was changed: thanks, the change is kept', THANKS,
+             kept=lambda: form.page.input_value(f'#cf-{field}') == value)
+
+    send_and_wait(50)
+    release(REFUSED)
+    ends('late refusal: could not be sent, the text is kept', GENERAL,
+         kept=lambda: form.page.input_value('#cf-message') == 'Hello')
+
+    # No verdict: the "taking longer" message is still true. It stays, and is
+    # not written again (that would take focus off its link).
+    for name, reply in {'error page': ERROR_PAGE, 'lost connection': DROP, '"can\'t tell"': CANT_TELL}.items():
+        send_and_wait(50)
+        status.locator('a').focus()
+        release(reply)
+        ends(f'late {name}: still says it may arrive, link keeps focus', SLOW,
+             focus=lambda: form.page.evaluate("document.activeElement.matches('.form-status a')"),
+             kept=lambda: form.page.input_value('#cf-message') == 'Hello')
+
+    send_and_wait(5)
+    release(DROP)
+    ends('connection lost early: could not confirm that it was sent', UNSURE,
+         kept=lambda: form.page.input_value('#cf-message') == 'Hello')
+    form.pass_time(20)
+    case('... and the slow message does not come up later', status.inner_text() == UNSURE)
+
+    send_and_wait(59)
+    case('no answer for 59 s: Send is still off', form.button().is_disabled())
+    form.pass_time(1)
+    ends('no answer for 60 s: Send works again, still says it may arrive', SLOW)
+    release()  # too late for the page
+    form.submit()
+    expect(form.button()).to_be_enabled()
+    case('sending again then works', len(form.sent) == 2 and form.status().startswith(THANKS))
+    form.pass_time(200)
+    case('... and no old timer changes it', form.status().startswith(THANKS))
+
+
 def run(browser_type, device, shots, label):
-    browser = browser_type.launch()
+    server = FormServer()
+    _, site_url = site(server)
+    # Every address but this machine's goes to a proxy that isn't there. (Not
+    # page.route: it would answer a "preflight" that our server does not.)
+    browser = browser_type.launch(proxy={'server': 'http://127.0.0.1:1', 'bypass': '127.0.0.1'})
     try:
-        form = Form(browser.new_context(**device))
+        form = Form(browser.new_context(**device), site_url, server)
         form.load()
         failures = []
 
@@ -180,7 +255,7 @@ def run(browser_type, device, shots, label):
              and form.focused() == 'cf-email' and not form.sent)
         form.shot(shots, f'{label}-0-test-everywhere')
 
-        for email in ('test', 'a@b', 'a@b.', 'sam@example .com'):
+        for email in ('test', 'a@b', 'a@b.', 'sam@example .com', 'a%b@example.com', 'a?b@example.com'):
             form.load()
             form.submit(email=email)
             case(f'email {email!r}: "Enter a valid email", focus on Email, nothing sent',
@@ -238,47 +313,73 @@ def run(browser_type, device, shots, label):
              form.errors() == {f: '' for f in FIELDS} and
              form.page.input_value('#cf-email') == '')
 
-        for name, message in REFUSALS.items():
-            form.load()
-            form.submit(answer=json_answer('false', message))
-            case(f'FormSubmit refuses ({name}): general message only, reason in console',
-                 form.status() == GENERAL and form.page.title() != '1' and not form.dialogs
-                 and form.page.locator('.form-status *').count() == 1
-                 and any(message in e for e in form.console_errors))
-            if name == 'plain reason':
-                form.shot(shots, f'{label}-3-refused')
+        # Everything typed arrives as typed, and the hidden field stays empty.
+        form.load()
+        form.submit(name="Zoë O'Neil & co", email='zoe+sass@example.co.uk', message='Line 1\nLine 2 = 50% 😀')
+        case('accents, emoji and symbols are sent whole, in the four fields the server takes',
+             form.status().startswith(THANKS) and form.sent == [[
+                 ('name', "Zoë O'Neil & co"), ('email', 'zoe+sass@example.co.uk'),
+                 ('message', 'Line 1\nLine 2 = 50% 😀'), ('leave_empty', '')]])
+
+        form.load()
+        form.submit(REFUSED)
+        case('the server refuses: general message, the reason only in the console',
+             form.status() == GENERAL and form.page.input_value('#cf-message') == 'Hello'
+             and any('daily limit reached' in e for e in form.console_errors))
+        form.shot(shots, f'{label}-3-refused')
+
+        form.load()
+        form.submit({'success': False, 'error': '<img src=x onerror="document.title=1">'})
+        case('... and nothing in an answer reaches the page',
+             form.status() == GENERAL and form.page.title() != '1' and not form.dialogs
+             and form.page.locator('.form-status *').count() == 1)
 
         form.fill(email='test')
         form.page.click('.contact-form button[type=submit]')
         case('a field problem after a failure hides the old failure line',
              form.status() == '' and form.errors()['email'] == 'Enter a valid email')
 
-        for name, answer in {
-            'message is not text': {'status': 200, 'content_type': 'application/json',
-                                    'body': json.dumps({'success': 'false', 'message': ['x']})},
-            'no verdict at all': {'status': 200, 'content_type': 'application/json', 'body': '{}'},
-            'outage page': {'status': 503, 'content_type': 'text/html', 'body': '<h1>Down</h1>'},
-            'success with an error status': {**OK, 'status': 500},
+        # None of these says yes or no, so the page says neither "thanks" nor
+        # "could not be sent": the message may have gone.
+        for name, reply in {
+            '"can\'t tell"': CANT_TELL,
+            'an error page': ERROR_PAGE,
+            'a lost connection': DROP,
+            'the answer to a check': {'ready': True},
+            'yes as text': {'success': 'true'},
         }.items():
             form.load()
-            form.submit(answer=answer)
-            case(f'{name}: general message', form.status() == GENERAL)
+            form.submit(reply)
+            case(f'{name}: could not confirm it was sent',
+                 form.status() == UNSURE and form.page.input_value('#cf-message') == 'Hello')
+        form.shot(shots, f'{label}-5-unsure')
+        form.load()
+        form.server.readable_by = None
+        form.submit()
+        case('a yes the browser may not read: could not confirm it was sent',
+             form.status() == UNSURE and len(form.sent) == 1)
+        form.server.readable_by = '*'
 
         form.load()
-        form.page.evaluate("document.querySelector('[name=_honey]').value = 'bot'")
+        form.page.evaluate("document.querySelector('[name=leave_empty]').value = 'bot'")
         form.submit()
         case('honeypot filled: general message, nothing sent',
              form.status() == GENERAL and not form.sent)
+        case('the browser never had to ask the server first (a "preflight")', not server.others)
+
+        slow_cases(Form(browser.new_context(**device), site_url, server), case, shots, label)
 
         # Without JavaScript the browser's own required/type=email checks
         # must still be on (the script is what switches them off).
-        nojs_context = browser.new_context(java_script_enabled=False, **device)
-        guard(nojs_context, lambda r: r.abort())
-        nojs = nojs_context.new_page()
-        nojs.goto(SITE + '/index.html')
+        nojs = Form(browser.new_context(java_script_enabled=False, **device), site_url, server)
+        nojs.load()
         case('no JavaScript: browser checks still on',
-             nojs.locator('.contact-form').get_attribute('novalidate') is None and
-             nojs.locator('#cf-name:invalid, #cf-email:invalid, #cf-message:invalid').count() == 3)
+             nojs.page.locator('.contact-form').get_attribute('novalidate') is None and
+             nojs.page.locator('#cf-name:invalid, #cf-email:invalid, #cf-message:invalid').count() == 3)
+        nojs.submit(name='Zoë')
+        expect(nojs.page.locator('body')).to_contain_text(THANKS)
+        case('no JavaScript: the message is sent, and the answer is a sentence',
+             [dict(fields)['name'] for fields in server.posts] == ['Zoë'])
         return failures
     finally:
         browser.close()

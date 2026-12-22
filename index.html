@@ -105,12 +105,12 @@
                     <p class="contact-note">Planning a visit? Tell us roughly when you would like to come and we will look out for you on the day.</p>
                 </div>
 
-            <!-- FormSubmit (formsubmit.co) emails each submission to the address
-                 in this URL. There is no account or dashboard. The address is
-                 also in the status messages and mailto links on this page:
-                 to change who receives submissions, follow "Contact Form" in
-                 CLAUDE.md. -->
-            <form class="contact-form" action="https://formsubmit.co/contact@sydneyaisafetyspace.org" method="POST">
+            <!-- This address is a small function of ours on another server, which
+                 emails each message to contact@sydneyaisafetyspace.org. That
+                 address is set there, and is also in the status messages and
+                 mailto links on this page: to change who receives messages,
+                 follow "Contact Form" in CLAUDE.md. -->
+            <form class="contact-form" action="https://news.integuide.com/api/sass-contact" method="POST">
                 <label for="cf-name">Name</label>
                 <input id="cf-name" type="text" name="name" autocomplete="name" required aria-describedby="cf-name-error">
                 <p class="field-error" id="cf-name-error" role="alert" hidden></p>
@@ -123,9 +123,7 @@
                 <textarea id="cf-message" name="message" rows="5" placeholder="Hi, I am Sam - I would like to drop by on Tuesday around 10am." required aria-describedby="cf-message-error"></textarea>
                 <p class="field-error" id="cf-message-error" role="alert" hidden></p>
 
-                <input type="hidden" name="_subject" value="Sydney AI Safety Space - website enquiry">
-                <input type="hidden" name="_template" value="table">
-                <p class="cf-hp" aria-hidden="true"><label for="cf-hp">Leave this field empty</label><input id="cf-hp" type="text" name="_honey" tabindex="-1" autocomplete="off"></p>
+                <p class="cf-hp" aria-hidden="true"><label for="cf-hp">Leave this field empty</label><input id="cf-hp" type="text" name="leave_empty" tabindex="-1" autocomplete="off"></p>
 
                 <button type="submit">Send message</button>
                 <p class="form-status" role="status" aria-live="polite" hidden></p>
@@ -134,22 +132,22 @@
 
             <script>
             // Submit in the background so visitors stay on this page. If
-            // JavaScript is unavailable the form still posts normally:
-            // FormSubmit shows its captcha page, then its thank-you page.
+            // JavaScript is unavailable the form still posts normally, and
+            // the server's answer is a page with one sentence on it.
             (function () {
                 var form = document.querySelector('.contact-form');
-                if (!form || !window.fetch) return;
+                if (!form || !window.fetch || !window.AbortController) return;
                 // Check the fields here rather than leave it to the browser,
                 // whose message is a bubble that vanishes after a moment (or
                 // sits behind a phone's keyboard): the page itself said
                 // nothing. Without JavaScript the browser still checks them.
                 form.noValidate = true;
+                // The server refuses any other address: it has the same line.
+                var EMAIL = /^[\w.!#$&'*+\/=^`{|}~-]+@[a-z\d]([a-z\d-]{0,61}[a-z\d])?(\.[a-z\d]([a-z\d-]{0,61}[a-z\d])?)+$/i;
                 var checks = [
                     { field: form.querySelector('#cf-name'), say: 'Enter your name' },
-                    // FormSubmit forwards any email at all, even "a@b", so
-                    // also ask for a dot in the domain: a reply needs one.
                     { field: form.querySelector('#cf-email'), say: 'Enter a valid email',
-                      ok: function (value) { return /@[^@]+\.[^@.]+$/.test(value); } },
+                      ok: function (value) { return EMAIL.test(value); } },
                     { field: form.querySelector('#cf-message'), say: 'Enter a message' }
                 ];
                 function valid(c) {
@@ -182,13 +180,18 @@
                 });
                 var status = form.querySelector('.form-status');
                 var button = form.querySelector('button[type="submit"]');
-                var honeypot = form.querySelector('[name="_honey"]');
-                var subject = form.querySelector('[name="_subject"]');
-                var baseSubject = subject.value;
-                // FormSubmit's JSON endpoint is the same address under /ajax/.
-                var endpoint = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
-                function thanks() {
-                    form.reset();
+                var honeypot = form.querySelector('[name="leave_empty"]');
+                // The answer is as slow as the server's mail service. So after
+                // SLOW_AFTER say so, but keep listening. The button stays off
+                // until the answer comes, so nobody sends a second copy of a
+                // message that is on its way, or until GIVE_UP_AFTER.
+                var SLOW_AFTER = 15 * 1000, GIVE_UP_AFTER = 60 * 1000;
+                function typed() {
+                    return JSON.stringify(checks.map(function (c) { return c.field.value; }));
+                }
+                function thanks(sent) {
+                    // Keep anything typed since: it was not in what was sent.
+                    if (typed() === sent) form.reset();
                     status.className = 'form-status form-status-ok';
                     status.innerHTML = 'Thanks - we will be in touch soon. If you have not heard back within a week, please <a href="mailto:contact@sydneyaisafetyspace.org">email us</a> directly.';
                 }
@@ -199,6 +202,18 @@
                     status.className = 'form-status form-status-error';
                     status.innerHTML = 'Sorry, your message could not be sent. Please <a href="mailto:contact@sydneyaisafetyspace.org">email us</a> directly instead.';
                 }
+                function unsure(err) {
+                    console.error('Contact form:', err);
+                    // The "taking longer" message is still true, and writing
+                    // over it would take a keyboard user's focus off its link.
+                    if (status.classList.contains('form-status-slow')) return;
+                    status.className = 'form-status form-status-error';
+                    status.innerHTML = 'We could not confirm that your message was sent. To be sure, please <a href="mailto:contact@sydneyaisafetyspace.org">email us</a> directly.';
+                }
+                function slow() {
+                    status.className = 'form-status form-status-slow';
+                    status.innerHTML = 'This is taking longer than usual. Your message may still reach us, but to be sure, please <a href="mailto:contact@sydneyaisafetyspace.org">email us</a> directly.';
+                }
                 form.addEventListener('submit', function (e) {
                     e.preventDefault();
                     var bad = checks.filter(function (c) { return !check(c); });
@@ -208,37 +223,46 @@
                         return;
                     }
                     status.hidden = false;
-                    // Only bots should fill the hidden field, and FormSubmit
-                    // ignores it on the /ajax/ endpoint, so stop those here.
-                    // Say it failed: if autofill ever filled the field, a
-                    // real visitor must not be told the message was sent.
-                    if (honeypot.value) { failed(new Error('honeypot field was filled')); return; }
-                    // Name the sender in the subject so each enquiry is its
-                    // own email thread, not one long conversation.
-                    subject.value = baseSubject + ' from ' + form.querySelector('[name="name"]').value.trim();
+                    // Only bots should fill the hidden field. The server
+                    // refuses it too; stopping here saves the wait. Say it
+                    // failed: if autofill ever filled the field, a real
+                    // visitor must not be told the message was sent.
+                    if (honeypot.value) { failed(new Error('hidden field filled in')); return; }
                     button.disabled = true;
                     status.className = 'form-status';
                     status.textContent = 'Sending...';
-                    fetch(endpoint, {
+                    var sent = typed();
+                    var giveUp = new AbortController();
+                    var slowTimer = setTimeout(slow, SLOW_AFTER);
+                    var giveUpTimer = setTimeout(function () { giveUp.abort(); }, GIVE_UP_AFTER);
+                    // The server has no answer for a "preflight", so send no
+                    // header and no other type of body, either of which makes
+                    // the browser ask one first.
+                    fetch(form.action, {
                         method: 'POST',
-                        body: new FormData(form),
-                        headers: { 'Accept': 'application/json' }
+                        body: new URLSearchParams(new FormData(form)),
+                        signal: giveUp.signal
                     }).then(function (res) {
-                        // FormSubmit answers 200 even when it rejects a
-                        // submission: the verdict is "success" in the JSON
-                        // body. An outage page is not JSON, so json() rejects.
-                        return res.json().then(function (data) {
-                            if (!res.ok || !data || String(data.success) !== 'true') {
-                                // Its reason goes to the console, never the page:
-                                // the text is untrusted, and its known rejections
-                                // (form not activated, no Referer) are not the
-                                // visitor's to fix.
-                                throw new Error('FormSubmit rejected the submission: ' + (data && data.message));
-                            }
-                            thanks();
-                        });
-                    }).catch(failed)
-                    .then(function () {
+                        return res.json();
+                    }).then(function (data) {
+                        if (data && data.success === true) {
+                            thanks(sent);
+                        } else if (data && data.success === false) {
+                            // Its reason goes to the console. Emailing us is
+                            // the way round any of them.
+                            failed(new Error('the server did not send it: ' + data.error));
+                        } else {
+                            throw new Error('no yes or no from the server');
+                        }
+                    }).catch(function (err) {
+                        // No verdict: the server is down, the connection was
+                        // lost, our own time limit passed, or the server said
+                        // that it can't tell. The email may have gone all the
+                        // same, so don't say that it wasn't sent.
+                        unsure(err);
+                    }).then(function () {
+                        clearTimeout(slowTimer);
+                        clearTimeout(giveUpTimer);
                         button.disabled = false;
                     });
                 });
