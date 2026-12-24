@@ -814,6 +814,10 @@ ul {
         grid-template-columns: 1fr;
     }
 
+    #event-photos .photo-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
     .contact-layout {
         grid-template-columns: 1fr;
         gap: 1.5rem;
