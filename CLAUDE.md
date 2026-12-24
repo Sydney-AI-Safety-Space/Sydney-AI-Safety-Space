@@ -18,6 +18,8 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
 - `tests/contact_form.py` - browser test for the contact form's page script
 - `tests/contact_form_check.py` - offline test for the weekly contact form check
   (these two share `form_server.py`, a stand-in for the server behind the form)
+- `tests/pages.py` - checks that every page fits its screen (nothing scrolls
+  sideways, nothing moves as photos load, no wasted downloads on a phone)
 - `tests/photos.py` - checks for the photos (no metadata, no broken or unused
   file), the menu on every page, and the photo viewer
 - `static/favicon.ico` - Site favicon
