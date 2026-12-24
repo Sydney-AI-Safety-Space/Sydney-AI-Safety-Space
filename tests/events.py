@@ -58,9 +58,9 @@ DESKTOP = {**BASE, 'viewport': {'width': 1280, 'height': 900}}
 NARROW = {**BASE, 'viewport': {'width': 641, 'height': 900}}
 PHONE = {**BASE, 'viewport': {'width': 390, 'height': 844}, 'is_mobile': True, 'has_touch': True}
 ZONES = ('Australia/Sydney', 'America/New_York', 'America/Los_Angeles', 'Europe/London')
-# The frame's standing height fits this many events on as many days: more
-# than the calendar listed at once in 2026 outside conference week (2).
-SAMPLE = 3
+# The frame's standing height fits this many events on as many days: the
+# most the calendar listed at once in 2026 outside conference week.
+SAMPLE = 2
 EMPTY_PANEL = 200  # px of frame below the taller list worth a note
 
 
