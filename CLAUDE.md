@@ -20,6 +20,10 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
   (these two share `form_server.py`, a stand-in for the server behind the form)
 - `tests/photos.py` - checks for the photos (no metadata, no broken or unused
   file), the menu on every page, and the photo viewer
+- `tools/recent_work.py` - lists what members have published that `work.html`
+  doesn't show yet (README, "Bringing Recent Work up to date"); its offline
+  test is `tests/recent_work.py`
+- `tools/entry_shot.py` - makes the preview image for a Recent Work entry
 - `static/favicon.ico` - Site favicon
 - `static/logo-mark.png`, `static/share-image.png`,
   `static/apple-touch-icon.png`, `static/logo.svg` - logo images (below)
