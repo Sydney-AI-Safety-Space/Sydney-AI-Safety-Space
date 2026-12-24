@@ -825,14 +825,16 @@ ul {
         grid-row: auto;
     }
 
+    /* the large photo, and the other two side by side under it */
     .gallery {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
         grid-template-rows: auto;
         aspect-ratio: auto;
     }
 
     .gallery img:first-child {
         grid-row: auto;
+        grid-column: 1 / -1;
     }
 
     .gallery img {
