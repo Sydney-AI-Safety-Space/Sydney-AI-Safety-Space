@@ -153,7 +153,7 @@ def fetch(url):
 
 
 def luma_calendar_id():
-    found = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>',
+    found = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',
                       fetch(LUMA_CALENDAR), re.S)
     try:
         return json.loads(found.group(1))['props']['pageProps']['initialData']['data']['calendar']['api_id']
