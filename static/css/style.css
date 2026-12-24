@@ -112,7 +112,7 @@ h1, h2, h3 {
 }
 
 .contact-form ::placeholder {
-    color: #666;
+    color: #8c8c8c;
 }
 
 /* Contact Form */
@@ -133,10 +133,10 @@ h1, h2, h3 {
 .contact-form input,
 .contact-form textarea {
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: 1rem; /* under 16px, an iPhone zooms the page in on a tapped field */
     color: var(--text-color);
     background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--border-color);
+    border: 1px solid #6b6b6b; /* a box to type in has to be seen: 3.5:1 */
     border-radius: 8px;
     padding: 0.5rem 0.6rem;
     margin-bottom: 0.75rem;
