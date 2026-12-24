@@ -720,6 +720,13 @@ ul {
     opacity: var(--entry-shot-opacity, 0.28);
 }
 
+/* A touch screen has no hover, so don't download the images there */
+@media (hover: none) {
+    .work-item[style*='--entry-shot']::before {
+        background-image: none;
+    }
+}
+
 /* Member Organisations */
 .org-list {
     list-style: none;
