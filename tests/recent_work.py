@@ -42,7 +42,7 @@ def entry(when, link, title, source):
             f'<p class="work-source">{source}</p></div>')
 
 
-def run(web, blogs, research=(), members=('Ann Lee', 'Bo Ray', 'Cy Fox', 'Flo Day'), papers=()):
+def run(web, entries, members=('Ann Lee', 'Bo Ray', 'Cy Fox', 'Flo Day'), papers=()):
     """The exit code and output, with `web` standing in for the internet."""
     def fetch(url):
         if url.startswith('https://export.arxiv.org/'):
@@ -58,8 +58,7 @@ def run(web, blogs, research=(), members=('Ann Lee', 'Bo Ray', 'Cy Fox', 'Flo Da
     tool.LEFT_OFF = {'https://ann.test/holiday'}
     with tempfile.TemporaryDirectory() as folder:
         tool.ROOT = pathlib.Path(folder)
-        (tool.ROOT / 'work.html').write_text('<h4 class="work-group">Research and Projects</h4>' + ''.join(research)
-                                             + '<h4 class="work-group">Blogs</h4>' + ''.join(blogs))
+        (tool.ROOT / 'work.html').write_text(''.join(entries))
         (tool.ROOT / 'members.html').write_text(''.join(f'<h4><a href="#">{m}</a></h4>' for m in members))
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
@@ -109,25 +108,23 @@ case('not a post that is on the page, or its cross-post', 'on the page' not in o
 case('nothing older, left off, or a shortform', not any(x in out for x in ('Older', 'Holiday', 'Shortform')), out)
 case("a workplace post that names a member, and no others", 'Bo Ray: By Bo  (names them' in out
      and 'By another' not in out and 'Long ago' not in out, out)
-case('says which list it is for', 'for Blogs: https://ann.test/new' in out
-     and 'for Research and Projects: https://lab.test/by-bo' in out, out)
+case('gives the links', ' https://ann.test/new\n' in out and ' https://lab.test/by-bo\n' in out, out)
 case('a feed that goes back far enough is not on the list to open', 'only goes back' not in out, out)
 case('a paper, under the name on members.html and with an affiliation', 'Cy Fox: A paper' in out and 'Not ours' not in out, out)
 case('no problems', 'Problems' not in out, out)
 
-print('A member with an entry in each list')
+print('A member with two entries')
 code, out = run({
     **QUIET,
-    'https://ann.test/feed': rss(('Between, a post', 'https://ann.test/between', 'Tue, 01 Dec 2026 01:00:00 GMT')),
-}, [ON_PAGE, entry('1 March 2026', 'https://x.test/cy', 'Cy on the page', 'Cy Fox')],
-    [entry('10 December 2026', 'https://x.test/paper', 'Paper', 'Ann Lee and Cy Fox')],
-    papers=[('Between, a paper', 'http://arxiv.org/abs/2612.00003v1', '2026-11-01T01:00:00Z', ['Cy Fox'])])
-case('each list has its own cut-off', 'Between, a post' in out and 'Between, a paper' not in out, out)
+    'https://ann.test/feed': rss(('Since', 'https://ann.test/since', 'Fri, 11 Dec 2026 01:00:00 GMT'),
+                                 ('Between', 'https://ann.test/between', 'Tue, 01 Dec 2026 01:00:00 GMT')),
+}, [entry('10 December 2026', 'https://x.test/paper', 'Paper', 'Ann Lee and Cy Fox'), ON_PAGE])
+case('only what is newer than both', 'Since' in out and 'Between' not in out, out)
 
 print('Things that need a look')
 code, out = run({**QUIET, 'https://lab.test/feed': rss(
     ('By another', 'https://lab.test/other', 'Tue, 01 Dec 2026 01:00:00 GMT')),
-    'https://lab.test/other': b'<p>By Di Orr</p>'}, [ON_PAGE], [entry('May 2026', 'https://x.test/1', 'May', 'Bo Ray')])
+    'https://lab.test/other': b'<p>By Di Orr</p>'}, [ON_PAGE, entry('May 2026', 'https://x.test/1', 'May', 'Bo Ray')])
 case("a workplace feed that starts after the member's entry", 'Bo Ray: this feed only goes back to 2026-12-01, '
      'so look on the site from 2026-05-01' in out, out)
 code, out = run({k: v for k, v in QUIET.items() if 'forum' not in k}, [ON_PAGE])
@@ -139,7 +136,7 @@ case('a new member, and one who has left', code == 1 and 'Di Orr is on members.h
      and 'Cy Fox is in tools/recent_work.py but not' in out, out)
 code, out = run(QUIET, [ON_PAGE, entry('May 2026', 'https://x.test/1', 'May', 'Bo Ray'),
                         entry('1 June 2026', 'https://x.test/2', 'June', 'Cy Fox')])
-case('entries out of order', code == 1 and 'Blogs is not newest first' in out and 'Projects is' not in out, out)
+case('entries out of order', code == 1 and 'work.html is not newest first' in out, out)
 code, out = run(QUIET, [ON_PAGE, entry('1 December 2025', 'https://x.test/1', 'Last year', 'Bo Ray'),
                         entry('Ongoing', 'https://x.test/2', 'A newsletter', 'Cy Fox')])
 case('an entry over a year old, but not ongoing work', code == 1 and 'taking it off: Last year' in out

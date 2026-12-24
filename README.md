@@ -67,23 +67,25 @@ public: pushing a branch publishes its photos, so first ask the people in them.
 
 ## Bringing Recent Work up to date
 
-`work.html` shows each member's latest piece in each list, newest first, if
-it came out in the last year: posts under Blogs, papers and projects under
-Research and Projects. Work that is still going on is dated "Ongoing" and
-goes last. To see what is missing (it reads the feeds members have, takes
-about 20 seconds and changes nothing):
+`work.html` is one list, newest first. It shows each member's latest post,
+and their latest paper or project, if it came out in the last year. Work that
+is still going on is dated "Ongoing" and goes last. To see what is missing (it
+reads the feeds members have, takes about 20 seconds and changes nothing):
 
     python3 tools/recent_work.py
 
-1. For each member and list it prints, take their newest piece that has to do
-   with the space. If their newest is personal, or only mentions them, add its
-   link to `LEFT_OFF` in the script and take the next. Open the few pages it
-   names below that too. It ends with whom it can't look for: ask them.
-2. In `work.html`, put the new entry in place of that member's old one in the
-   same list. Copy the title from the page it links to; the date is the day
-   it was posted in Sydney, or the one the page prints. Describe it in one
-   plain sentence that says what the piece says: no praise, and nothing about
-   the author that they didn't write.
+1. For each member it prints, take their newest post, and their newest paper
+   or project, that has to do with the space. If their newest is personal, or
+   only mentions them, add its link to `LEFT_OFF` in the script and take the
+   next. Open the few pages it names below that too. It ends with whom it
+   can't look for: ask them.
+2. Add the entry to `work.html` in its place by date, and take out that
+   member's older one of the same kind (a post, or a paper or project). Add
+   everything you want from the list now: next time, the script starts from
+   each member's newest entry, whichever kind it is. Copy the title from the
+   page it links to; the date is the day it was posted in Sydney, or the one
+   the page prints. Describe it in one plain sentence that says what the piece
+   says: no praise, and nothing about the author that they didn't write.
 3. Make its preview image (below), and delete one that nothing uses any more.
 4. Run the script again until it lists nothing, then `python3 tests/recent_work.py`
    if you changed the script.
