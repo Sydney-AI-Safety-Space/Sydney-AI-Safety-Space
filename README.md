@@ -27,7 +27,8 @@ notes when a frame is far taller than both lists).
 
 Past Events are written by hand. Once an event has happened, add it as a
 `<div class="work-item">` like the ones there: the date, its title linked
-to its Luma page, the venue, and a line on what happened.
+to its Luma page or to a recap, the venue or the recap's author, and a
+line on what happened.
 
 To check the page (the first time, install its browser with
 `uv run --with playwright==1.65.3 playwright install chromium`):
