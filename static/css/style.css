@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark; /* or the scrollbar is a light strip beside the page */
     --bg-color: #121212;
     --text-color: #e0e0e0;
     --link-color: #a1cdff;
@@ -405,6 +406,12 @@ html:has(.viewer[open]) {
 .member-card p a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 3px;
+}
+
+/* Google's and Luma's pages don't say they are dark. In a frame that does,
+   the browser puts white behind them until they load. */
+iframe {
+    color-scheme: light;
 }
 
 /* Map Container */
