@@ -631,6 +631,7 @@ ul {
 /* only work entries get the padded, hoverable block */
 .work-item {
     position: relative;
+    isolation: isolate; /* keeps the preview image's z-index inside its entry */
     overflow: hidden;
     padding: 1rem 1rem 0.85rem 1rem;
     margin: 0 -1rem;
@@ -709,6 +710,7 @@ ul {
 .work-item[style*='--entry-shot']::before {
     content: "";
     position: absolute;
+    z-index: -1; /* behind the words, which it would dim */
     inset: 0;
     background-image: var(--entry-shot);
     background-size: cover;
