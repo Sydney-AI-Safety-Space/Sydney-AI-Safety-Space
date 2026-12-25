@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark; /* or the scrollbar is a light strip beside the page */
     --bg-color: #121212;
     --text-color: #e0e0e0;
     --link-color: #a1cdff;
@@ -112,7 +113,7 @@ h1, h2, h3 {
 }
 
 .contact-form ::placeholder {
-    color: #666;
+    color: #8c8c8c;
 }
 
 /* Contact Form */
@@ -133,10 +134,10 @@ h1, h2, h3 {
 .contact-form input,
 .contact-form textarea {
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: 1rem; /* under 16px, an iPhone zooms the page in on a tapped field */
     color: var(--text-color);
     background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--border-color);
+    border: 1px solid #6b6b6b; /* a box to type in has to be seen: 3.5:1 */
     border-radius: 8px;
     padding: 0.5rem 0.6rem;
     margin-bottom: 0.75rem;
@@ -407,6 +408,12 @@ html:has(.viewer[open]) {
     text-underline-offset: 3px;
 }
 
+/* Google's and Luma's pages don't say they are dark. In a frame that does,
+   the browser puts white behind them until they load. */
+iframe {
+    color-scheme: light;
+}
+
 /* Map Container */
 .map-container {
     margin-top: 1rem;
@@ -569,14 +576,6 @@ ul {
    frame, so raise the heights for a busy stretch (conference week's eight
    needed 1229px and 1541px) and set them back after. README says how to
    re-measure. */
-/* Full width on phones too, where the column layout would otherwise
-   shrink the section to its text: the frame to its default 300px, and
-   the photos, until they load, to a narrow stack that loads all at once. */
-#upcoming .content,
-#photos .content {
-    width: 100%;
-}
-
 .calendar-embed iframe {
     display: block;
     width: 100%;
@@ -633,8 +632,10 @@ ul {
     position: relative;
     isolation: isolate; /* keeps the preview image's z-index inside its entry */
     overflow: hidden;
-    padding: 1rem 1rem 0.85rem 1rem;
-    margin: 0 -1rem;
+    /* as far out as the page's own 10px padding: any further and a tablet
+       scrolls sideways */
+    padding: 1rem 10px 0.85rem;
+    margin: 0 -10px;
     border-radius: 8px;
     transition: background-color 0.15s ease;
 }
@@ -728,6 +729,13 @@ ul {
     opacity: var(--entry-shot-opacity, 0.28);
 }
 
+/* A touch screen has no hover, so don't download the images there */
+@media (hover: none) {
+    .work-item[style*='--entry-shot']::before {
+        background-image: none;
+    }
+}
+
 /* Member Organisations */
 .org-list {
     list-style: none;
@@ -770,7 +778,10 @@ ul {
 @media (max-width: 640px) {
     .container {
         flex-direction: column;
-        align-items: center;
+        /* Full width. Centred, a section shrinks to its text: the members'
+           cards to a narrow strip, Luma's frame to its default 300px, and the
+           photos, until they load, to a stack so narrow that they all load. */
+        align-items: stretch;
         gap: 0rem; /* Reduce gap between image and text */
     }
 
