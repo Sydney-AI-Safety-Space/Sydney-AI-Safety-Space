@@ -680,6 +680,11 @@ ul {
     font-size: 0.9rem;
 }
 
+/* the newest headline, which work.html's script adds */
+.work-latest {
+    overflow-wrap: anywhere;
+}
+
 .entry-desc {
     margin-top: 0.55rem;
     max-width: 82ch;

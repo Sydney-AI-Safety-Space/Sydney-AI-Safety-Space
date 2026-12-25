@@ -23,6 +23,8 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
 - `tools/recent_work.py` - lists what members have published that `work.html`
   doesn't show yet (README, "Bringing Recent Work up to date"); its offline
   test is `tests/recent_work.py`
+- `tests/ai_news.py` - browser test for the newest headline that `work.html`
+  adds to Integuide AI News
 - `tools/entry_shot.py` - makes the preview image for a Recent Work entry
 - `static/favicon.ico` - Site favicon
 - `static/logo-mark.png`, `static/share-image.png`,

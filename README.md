@@ -68,9 +68,10 @@ public: pushing a branch publishes its photos, so first ask the people in them.
 ## Bringing Recent Work up to date
 
 `work.html` is one list, newest first. It shows each member's latest post,
-and their latest paper or project, if it came out in the last year. Work that
-is still going on is dated "Ongoing" and goes last. To see what is missing (it
-reads the feeds members have, takes about 20 seconds and changes nothing):
+and their latest paper or project, if it came out in the last year. Above
+them, Integuide AI News stays first, dated "Every day" (below). To see what is
+missing (it reads the feeds members have, takes about 20 seconds and changes
+nothing):
 
     python3 tools/recent_work.py
 
@@ -80,9 +81,11 @@ reads the feeds members have, takes about 20 seconds and changes nothing):
    next. Open the few pages it names below that too. It ends with whom it
    can't look for: ask them.
 2. Add the entry to `work.html` in its place by date, and take out that
-   member's older one of the same kind (a post, or a paper or project). Add
-   everything you want from the list now: next time, the script starts from
-   each member's newest entry, whichever kind it is. Copy the title from the
+   member's older one of the same kind (a post, or a paper or project),
+   unless it is still the latest of another member it names. Put the link you
+   took out, and any other piece you decide against, in `LEFT_OFF`: the script
+   lists everything from the 30 days before a member's newest entry, whichever
+   kind it is, until it is in one place or the other. Copy the title from the
    page it links to; the date is the day it was posted in Sydney, or the one
    the page prints. Describe it in one plain sentence that says what the piece
    says: no praise, and nothing about the author that they didn't write.
@@ -97,6 +100,14 @@ an account whose owner ties it to their own name in public: it carries their
 name, or their own site or our members page links to it. Several members have
 common names, so check that it is the same person, and leave it out if you
 can't tell.
+
+The newest headline under Integuide AI News needs no upkeep. The page asks
+`https://news.integuide.com/api/latest` for it each time somebody opens it, and
+shows it with its date. If that server is slow, down, or doesn't allow our site
+to read the answer (its `Access-Control-Allow-Origin` header), the entry simply
+has no headline. To check the page:
+
+    uv run --with playwright==1.65.3 python tests/ai_news.py
 
 ## Adding a preview image to a Recent Work entry
 
