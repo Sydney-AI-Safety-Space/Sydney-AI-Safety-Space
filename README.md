@@ -65,10 +65,48 @@ public: pushing a branch publishes its photos, so first ask the people in them.
 
        uv run --with playwright==1.65.3 python tests/photos.py
 
+## Bringing Recent Work up to date
+
+`work.html` shows each member's latest piece in each list, newest first, if
+it came out in the last year: posts under Blogs, papers and projects under
+Research and Projects. Work that is still going on is dated "Ongoing" and
+goes last. To see what is missing (it reads the feeds members have, takes
+about 20 seconds and changes nothing):
+
+    python3 tools/recent_work.py
+
+1. For each member and list it prints, take their newest piece that has to do
+   with the space. If their newest is personal, or only mentions them, add its
+   link to `LEFT_OFF` in the script and take the next. Open the few pages it
+   names below that too. It ends with whom it can't look for: ask them.
+2. In `work.html`, put the new entry in place of that member's old one in the
+   same list. Copy the title from the page it links to; the date is the day
+   it was posted in Sydney, or the one the page prints. Describe it in one
+   plain sentence that says what the piece says: no praise, and nothing about
+   the author that they didn't write.
+3. Make its preview image (below), and delete one that nothing uses any more.
+4. Run the script again until it lists nothing, then `python3 tests/recent_work.py`
+   if you changed the script.
+
+When somebody joins, the script says so until they are added to `MEMBERS`
+with their feeds (a Substack's is its address and `/feed`). When somebody
+leaves, take them out of every list in the script. Only list or link
+an account whose owner ties it to their own name in public: it carries their
+name, or their own site or our members page links to it. Several members have
+common names, so check that it is the same person, and leave it out if you
+can't tell.
+
 ## Adding a preview image to a Recent Work entry
 
 Entries on `work.html` can show a faint screenshot of the work when hovered.
 It is optional - entries without one just get the plain hover tint.
+
+To make one from the title of the page an entry links to (it saves
+`static/blog-NAME.jpg`; look at it before you push it):
+
+    uv run --with playwright==1.65.3 python tools/entry_shot.py blog-NAME https://...
+
+Or by hand:
 
 1. Screenshot the page (macOS: Cmd+Shift+4, then space, then click the window).
 2. Resize and compress it into `static/`:
