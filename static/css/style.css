@@ -592,25 +592,6 @@ ul {
     color: #999;
 }
 
-.work-group {
-    margin: 3rem 0 0 0;
-    font-style: italic;
-    padding-bottom: 0.5rem;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--header-color);
-    text-align: left;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.work-group:first-of-type {
-    margin-top: 2.5rem;
-}
-
-.work-group + .work-list {
-    margin-top: 0.25rem;
-}
-
 /* Past Discussions */
 .discussion-list,
 .work-list {
@@ -697,6 +678,11 @@ ul {
 .work-source {
     color: #999;
     font-size: 0.9rem;
+}
+
+/* the newest headline, which work.html's script adds */
+.work-latest {
+    overflow-wrap: anywhere;
 }
 
 .entry-desc {

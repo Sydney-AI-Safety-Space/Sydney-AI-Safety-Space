@@ -34,59 +34,21 @@
     <section id="recent-work" class="container">
         <div class="content">
             <h3>Recent Work from the Community</h3>
-            <h4 class="work-group">Research and Projects</h4>
             <div class="work-list">
-                <!-- Each member's latest in each list, newest first. To bring it up
-                     to date: README, "Bringing Recent Work up to date".
+                <!-- Integuide AI News stays first: the script below adds its
+                     newest headline. Then each member's latest post, and latest
+                     paper or project, newest first. To bring it up to date:
+                     README, "Bringing Recent Work up to date".
                      To show a preview image on hover, add:
                      style="--entry-shot: url('../FILENAME.jpg')"
                      Path is relative to static/css/, not to this page. See README. -->
-                <div class="work-item" style="--entry-shot: url('../work-angelica.jpg')">
-                    <p class="work-date">14 September 2026</p>
-                    <h4><a href="https://arxiv.org/abs/2609.16260" target="_blank" rel="noopener noreferrer">Mapping U.S. Federal AI Governance Against Sector Vulnerability</a></h4>
-                    <p class="work-source">Ho Ting Hung, Angelica Chowdhury and co-authors &middot; arXiv</p>
-                    <p class="entry-desc">Compares how 684 U.S. federal AI governance documents cover 14 sectors and 24 risks with how vulnerable a panel of 272 experts rated those sectors.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-stephen.jpg')">
-                    <p class="work-date">1 September 2026</p>
-                    <h4><a href="https://largeagentsystems.org/" target="_blank" rel="noopener noreferrer">LargeAgentSystems.org</a></h4>
-                    <p class="work-source">Stephen Elliott &middot; Gigascale Laboratories</p>
-                    <p class="entry-desc">A resource on the safety of very large groups of AI agents: what the problem is, a map of the organisations working on it, and lists of new papers and events.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-jaymari.jpg')">
-                    <p class="work-date">5 August 2026</p>
-                    <h4><a href="https://arxiv.org/abs/2608.21398" target="_blank" rel="noopener noreferrer">Runtime Action Interference for AI Control of AlphaStar in StarCraft II</a></h4>
-                    <p class="work-source">Jaymari Chua, Chen Wang, Liming Zhu and Lina Yao &middot; arXiv</p>
-                    <p class="entry-desc">A way to pace and filter an AI agent's actions without changing the model itself, with a study of how people rated a StarCraft II opponent controlled like this.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-jasper.jpg')">
-                    <p class="work-date">4 August 2026</p>
-                    <h4><a href="https://arxiv.org/abs/2608.03070" target="_blank" rel="noopener noreferrer">AI Security Leaderboard: Methodology, Results and Minimal Standard</a></h4>
-                    <p class="work-source">Jasper Timm and co-authors &middot; FAR.AI, on arXiv</p>
-                    <p class="entry-desc">Ranks the safeguards of frontier AI models by how hard they are to jailbreak, and reports a more than hundredfold difference between the four models tested.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-lyptus.jpg')">
-                    <p class="work-date">23 July 2026</p>
-                    <h4><a href="https://lyptusresearch.org/research/model-preferences-under-automated-ai-rd" target="_blank" rel="noopener noreferrer">Early Experiments in Model Preferences Under Automated AI R&amp;D</a></h4>
-                    <p class="work-source">Jack Payne, Slava Chalnev and Sean Peters &middot; Lyptus Research</p>
-                    <p class="entry-desc">Investigating how automated AI research and development affects model character. Contributes an open-source experimental framework alongside initial findings.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">May 2026</p>
-                    <h4><a href="https://law-ai.org/proceedings-of-the-2025-workshop-on-law-following-ai/" target="_blank" rel="noopener noreferrer">Proceedings of the 2025 Workshop on Law-Following AI</a></h4>
-                    <p class="work-source">Cullen O'Keefe, Christoph Winter, Matthijs M. Maas, Janna Tay and co-authors &middot; Institute for Law &amp; AI</p>
-                    <p class="entry-desc">Themes from a workshop on AI agents designed to refuse illegal orders and illegal means, including liability, automated compliance and the standard of care for agents.</p>
-                </div>
                 <div class="work-item" style="--entry-shot: url('../work-integuide.jpg')">
-                    <p class="work-date">Ongoing</p>
+                    <p class="work-date">Every day</p>
                     <h4><a href="https://news.integuide.com/" target="_blank" rel="noopener noreferrer">Integuide AI News</a></h4>
                     <p class="work-source">Hunter Jay &middot; Daily AI Digest</p>
-                    <p class="entry-desc">A daily newsletter which reads everything coming from frontier labs, research orgs, forums, prediction markets, and twitter, and sends links to the things that matter most from a ASI-pilled perspective.</p>
+                    <p id="latest-edition" class="work-latest" hidden></p>
+                    <p class="entry-desc">A daily newsletter which reads everything coming from frontier labs, research orgs, forums, prediction markets, and twitter, and sends links to the things that matter most from an ASI-pilled perspective.</p>
                 </div>
-            </div>
-
-            <h4 class="work-group">Blogs</h4>
-            <div class="work-list">
                 <div class="work-item" style="--entry-shot: url('../blog-vanessa.jpg')">
                     <p class="work-date">24 December 2026</p>
                     <h4><a href="https://huangvanessa.substack.com/p/events-maxxing-with-sass" target="_blank" rel="noopener noreferrer">Events-Maxxing with SASS</a></h4>
@@ -123,11 +85,47 @@
                     <p class="work-source">Kevin Hou and Max Rollwage &middot; Fault Line AI</p>
                     <p class="entry-desc">Introduces FAULT, which condenses 1,118 ways clinical AI can fail, gathered from 111 sources, into 22 kinds of risk to test for.</p>
                 </div>
+                <div class="work-item" style="--entry-shot: url('../work-angelica.jpg')">
+                    <p class="work-date">14 September 2026</p>
+                    <h4><a href="https://arxiv.org/abs/2609.16260" target="_blank" rel="noopener noreferrer">Mapping U.S. Federal AI Governance Against Sector Vulnerability</a></h4>
+                    <p class="work-source">Ho Ting Hung, Angelica Chowdhury and co-authors &middot; arXiv</p>
+                    <p class="entry-desc">Compares how 684 U.S. federal AI governance documents cover 14 sectors and 24 risks with how vulnerable a panel of 272 experts rated those sectors.</p>
+                </div>
                 <div class="work-item" style="--entry-shot: url('../blog-angelica.jpg')">
                     <p class="work-date">10 September 2026</p>
                     <h4><a href="https://angiechowdh.substack.com/p/parallels-between-silo-and-the-current" target="_blank" rel="noopener noreferrer">Parallels between Silo and the current frontier AI landscape</a></h4>
                     <p class="work-source">Angelica Chowdhury &middot; Substack</p>
                     <p class="entry-desc">Compares who holds power in the TV series Silo with who controls frontier AI models (spoilers for season 3).</p>
+                </div>
+                <div class="work-item" style="--entry-shot: url('../work-stephen.jpg')">
+                    <p class="work-date">1 September 2026</p>
+                    <h4><a href="https://largeagentsystems.org/" target="_blank" rel="noopener noreferrer">LargeAgentSystems.org</a></h4>
+                    <p class="work-source">Stephen Elliott &middot; Gigascale Laboratories</p>
+                    <p class="entry-desc">A resource on the safety of very large groups of AI agents: what the problem is, a map of the organisations working on it, and lists of new papers and events.</p>
+                </div>
+                <div class="work-item" style="--entry-shot: url('../work-jaymari.jpg')">
+                    <p class="work-date">5 August 2026</p>
+                    <h4><a href="https://arxiv.org/abs/2608.21398" target="_blank" rel="noopener noreferrer">Runtime Action Interference for AI Control of AlphaStar in StarCraft II</a></h4>
+                    <p class="work-source">Jaymari Chua, Chen Wang, Liming Zhu and Lina Yao &middot; arXiv</p>
+                    <p class="entry-desc">A way to pace and filter an AI agent's actions without changing the model itself, with a study of how people rated a StarCraft II opponent controlled like this.</p>
+                </div>
+                <div class="work-item" style="--entry-shot: url('../work-jasper.jpg')">
+                    <p class="work-date">4 August 2026</p>
+                    <h4><a href="https://arxiv.org/abs/2608.03070" target="_blank" rel="noopener noreferrer">AI Security Leaderboard: Methodology, Results and Minimal Standard</a></h4>
+                    <p class="work-source">Jasper Timm and co-authors &middot; FAR.AI, on arXiv</p>
+                    <p class="entry-desc">Ranks the safeguards of frontier AI models by how hard they are to jailbreak, and reports a more than hundredfold difference between the four models tested.</p>
+                </div>
+                <div class="work-item" style="--entry-shot: url('../work-lyptus.jpg')">
+                    <p class="work-date">23 July 2026</p>
+                    <h4><a href="https://lyptusresearch.org/research/model-preferences-under-automated-ai-rd" target="_blank" rel="noopener noreferrer">Early Experiments in Model Preferences Under Automated AI R&amp;D</a></h4>
+                    <p class="work-source">Jack Payne, Slava Chalnev and Sean Peters &middot; Lyptus Research</p>
+                    <p class="entry-desc">Investigating how automated AI research and development affects model character. Contributes an open-source experimental framework alongside initial findings.</p>
+                </div>
+                <div class="work-item">
+                    <p class="work-date">May 2026</p>
+                    <h4><a href="https://law-ai.org/proceedings-of-the-2025-workshop-on-law-following-ai/" target="_blank" rel="noopener noreferrer">Proceedings of the 2025 Workshop on Law-Following AI</a></h4>
+                    <p class="work-source">Cullen O'Keefe, Christoph Winter, Matthijs M. Maas, Janna Tay and co-authors &middot; Institute for Law &amp; AI</p>
+                    <p class="entry-desc">Themes from a workshop on AI agents designed to refuse illegal orders and illegal means, including liability, automated compliance and the standard of care for agents.</p>
                 </div>
                 <div class="work-item" style="--entry-shot: url('../blog-jack.jpg')">
                     <p class="work-date">1 May 2026</p>
@@ -148,6 +146,31 @@
                     <p class="entry-desc">A letter arguing that the government's response leaves out two physical safety risks: misuse of highly capable AI models, and losing control of them.</p>
                 </div>
             </div>
+            <script>
+            // Add the newest edition's headline and date to Integuide AI News.
+            // If its server is slow, down, or doesn't allow this page to read
+            // it, or the answer isn't as expected, the entry stays as it is.
+            (async function () {
+                var answer = await fetch('https://news.integuide.com/api/latest',
+                    { credentials: 'omit', signal: AbortSignal.timeout(5000) });
+                if (!answer.ok) return;
+                var issue = (await answer.json()).issue;
+                // Any run of spaces, control or invisible characters is one space.
+                var headline = issue.subject.replace(/[\s\p{C}]+/gu, ' ').trim().replace(/^Digest: ?/, '');
+                if (!headline) return;
+                if (headline.length > 140) headline = headline.slice(0, 140).replace(/ [^ ]*$/, '') + '…';
+                var date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+                    .format(new Date(issue.run_date + 'T00:00:00Z'));
+                var link = document.createElement('a');
+                link.href = 'https://news.integuide.com/';
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = headline; // as text: never HTML
+                var line = document.getElementById('latest-edition');
+                line.append('Latest edition, ' + date + ': ', link);
+                line.hidden = false;
+            })().catch(function () {});
+            </script>
         </div>
     </section>
 </body>
