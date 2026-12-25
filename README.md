@@ -1,6 +1,6 @@
 The Sydney AI Safety Space is a volunteer run coworking space based at Broad Church in Chippendale. We provide free office space for people working on AI Safety. 
 
-More at sydneyaisafetyspace.com
+More at https://sydneyaisafetyspace.org
 
 ## Events
 
@@ -17,17 +17,18 @@ too tall, and the rest is an empty panel. Luma groups events by the
 visitor's own day, so a time zone can add day headings, and which zone is
 tallest depends on the events' times. The check below measures Luma's list
 at desktop, 641 px and phone widths, in four time zones round the world,
-twice: today's list, and three of our past events moved into the future,
+twice: today's list, and two of our past events moved into the future,
 one a day, with the fullest rows and longest name we have used. The
-heights fit those three (the most listed at once in 2026, conference week
-aside, was two) and Luma's "No Upcoming Events". When
+heights fit those two (the most listed at once in 2026, conference week
+aside) and Luma's "No Upcoming Events". When
 more are listed, the check fails: for a busy stretch, set each height a
 little above the tallest it prints, and set them back afterwards (it
 notes when a frame is far taller than both lists).
 
 Past Events are written by hand. Once an event has happened, add it as a
 `<div class="work-item">` like the ones there: the date, its title linked
-to its Luma page, the venue, and a line on what happened.
+to its Luma page or to a recap, the venue or the recap's author, and a
+line on what happened.
 
 To check the page (the first time, install its browser with
 `uv run --with playwright==1.65.3 playwright install chromium`):
