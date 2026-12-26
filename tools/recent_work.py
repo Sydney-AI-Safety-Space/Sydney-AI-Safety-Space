@@ -72,7 +72,7 @@ MEMBERS = {
 # Workplace feeds don't say which colleague wrote what, so each recent post is
 # opened and searched for these names. A hit can be a mention, not a byline.
 WORKPLACES = {
-    'https://lyptusresearch.org/feed.xml': ['Sean Peters', 'Jack Payne', 'Slava Chalnev'],
+    'https://lyptusresearch.org/feed.xml': ['Hunter Jay', 'Sean Peters', 'Jack Payne', 'Slava Chalnev'],
     'https://www.far.ai/blog/rss.xml': ['Jasper Timm'],
     'https://law-ai.org/feed/': ['Janna Tay'],
     'https://carma.org/research-highlights/f.rss': ['Angelica Chowdhury'],
