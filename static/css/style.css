@@ -543,9 +543,9 @@ ul {
     border-bottom-color: var(--link-color);
 }
 
-/* Monday Meals and Friday Discussions read as a pair */
+/* The line about everyday lunches reads as part of Monday Meals */
 #lunches {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
 }
 
 .events-note {
