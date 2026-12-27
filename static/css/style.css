@@ -550,11 +550,6 @@ ul {
     border-bottom-color: var(--link-color);
 }
 
-/* The line about everyday lunches reads as part of Monday Meals */
-#lunches {
-    margin-bottom: 0;
-}
-
 .events-note {
     color: #999;
     font-size: 0.85rem;
