@@ -65,10 +65,10 @@ def check_files():
                     if p.suffix.lower() in ('.jpg', '.jpeg'))
     bad = {str(p.relative_to(ROOT)): m for p in photos if (m := metadata(p))}
     case(f'no location in {len(photos)} photos, nothing at all in static/photos/', photos and not bad, bad)
-    html = (ROOT / 'photos.html').read_text()
+    html = ''.join(p.read_text() for p in ROOT.glob('*.html'))
     named = set(re.findall(r'(?:href|src)="(static/[^"]+\.jpg)"', html))
     missing = [n for n in named if not (ROOT / n).is_file()]
-    case(f'all {len(named)} files the page names exist', named and not missing, missing)
+    case(f'all {len(named)} photo files the pages name exist', named and not missing, missing)
     kept = {str(p.relative_to(ROOT)) for p in (ROOT / 'static/photos').iterdir()}
     case('nothing in static/photos/ is unused', kept <= named, kept - named)
     menus = {p.name: re.sub(' aria-current="page"', '', re.search(r'<nav.*?</nav>', p.read_text(), re.S)[0])
