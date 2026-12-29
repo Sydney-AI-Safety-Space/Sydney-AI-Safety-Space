@@ -3,10 +3,14 @@
     color-scheme: light;
     --bg-color: #ffffff;
     --text-color: #1f2224;
-    --link-color: #0062ab; /* the logo's blue, dark enough to read: 6.2:1 */
-    --button-text: #ffffff; /* on a blue button */
-    --button-hover: #00497f;
+    --logo-blue: #009dff; /* the logo's own: buttons, lines and arrows. Only
+                             2.9:1 on white, so not for words */
+    --link-color: #0062ab; /* the same hue, dark enough to read: 6.3:1 */
+    --button-text: #0c0d0e; /* on a blue button: 6.7:1, where white is 2.9:1 */
+    --button-hover: #4dbbff;
     --hover-color: #f3f5f6; /* behind an entry under the pointer */
+    --news-paper: #f1f1ee; /* Integuide AI News: its grey paper and its ink */
+    --news-ink: #1a1918;
     --frame-color: #f7f7f7; /* near Luma's own, while it loads */
     --shot-opacity: 0.12; /* preview images: faint, as the words over them are dark */
     --header-color: #0c0d0e;
@@ -138,7 +142,7 @@ h1, h2 {
 }
 
 .visiting dl {
-    margin: 0 0 1.25rem;
+    margin: 0;
 }
 
 .visiting dt {
@@ -152,47 +156,75 @@ h1, h2 {
     border-bottom: 1px solid var(--border-color);
 }
 
-.visiting .button {
-    display: inline-block;
+@media (min-width: 641px) {
+    .visiting dd:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
 }
 
-/* Members Grid */
-.members-grid {
+/* Members: the kind of work on the left, where the other pages have dates,
+   and the people doing it on the right, three to a row */
+.member-group,
+.entry-group {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 2rem;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border-color);
 }
 
-.member-card {
-    text-align: center;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius);
+.member-group:last-child,
+.entry-group:last-child {
+    padding-bottom: 0;
 }
 
-.member-card h3 {
+.member-group h3,
+.entry-group h3 {
     margin: 0;
-    font-size: 1.1rem;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.people {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.people li {
+    margin: 0;
     line-height: 1.4;
 }
 
-/* As tall as the links in the other cards, so the rows line up. The links
-   have the padding themselves, to be tall enough to tap. */
-.member-card h3:not(:has(a)),
-.member-card h3 a {
-    padding: 0.3rem 0;
+.member-name,
+.member-org {
+    display: block;
 }
 
-.member-card p {
-    padding: 0.2rem 0;
+.member-name {
+    color: var(--header-color);
+    font-size: 1.0625rem;
+    font-weight: 600;
 }
 
-.member-card p {
+.member-org {
     color: var(--muted-color);
     font-size: 0.9rem;
-    margin: 0.1rem 0;
 }
 
+/* The padding makes them taller to tap without moving anything */
+.people a {
+    padding: 0.25rem 0;
+}
+
+.member-org a {
+    color: inherit;
+}
 
 /* Contact: email and phone side by side, then the form under them on the
    same two columns, with the message across both */
@@ -291,8 +323,7 @@ h1, h2 {
 
 /* The site's one button style: the contact form's Send and the Donate links */
 .contact-form button,
-.donate-button,
-.button {
+.donate-button {
     justify-self: start;
     font-family: inherit;
     font-size: 1rem;
@@ -309,9 +340,7 @@ h1, h2 {
 .contact-form button:hover,
 .contact-form button:focus-visible,
 .donate-button:hover,
-.donate-button:focus-visible,
-.button:hover,
-.button:focus-visible {
+.donate-button:focus-visible {
     border-color: var(--link-color);
     color: var(--link-color);
     text-decoration: none;
@@ -321,8 +350,8 @@ h1, h2 {
 .contact-form button,
 .button-main {
     color: var(--button-text);
-    background-color: var(--link-color);
-    border-color: var(--link-color);
+    background-color: var(--logo-blue);
+    border-color: var(--logo-blue);
 }
 
 .contact-form button:hover,
@@ -531,37 +560,6 @@ html:has(.viewer[open]) {
     border-radius: var(--radius);
 }
 
-/* Member cards: names link with a persistent underline so they are
-   discoverable, organisations stay muted with hover only */
-.member-card h3 a {
-    display: block;
-    width: fit-content;
-    margin: 0 auto;
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--underline-color);
-    text-underline-offset: 3px;
-}
-
-.member-card h3 a:hover,
-.member-card h3 a:focus-visible {
-    text-decoration-color: var(--text-color);
-}
-
-/* Inline, as a member can have two. The padding makes it taller to tap
-   without moving anything. */
-.member-card p a {
-    padding: 0.4rem 0;
-    color: inherit;
-    text-decoration: none;
-}
-
-.member-card p a:hover,
-.member-card p a:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
 /* Map Container */
 .map-container {
     margin-top: 1rem;
@@ -575,6 +573,11 @@ section {
 
 /* the opening lines and the photos under them read as one */
 #about {
+    margin-bottom: 2.5rem;
+}
+
+/* Members: the list sits a little nearer to what is above it */
+#membership {
     margin-bottom: 2.5rem;
 }
 
@@ -642,12 +645,11 @@ li:last-child {
     font-size: 1.75rem;
 }
 
-/* the mark alone: the left 22 of logo.svg's 65 units. The rest says SASS. */
+/* the shaded mark. Its shadow is the bottom fifth, so it hangs a little low */
 .site-logo {
-    width: 1.4em;
-    height: 1.4em;
-    object-fit: cover;
-    object-position: left;
+    width: 1.55em;
+    height: auto;
+    margin-bottom: -0.3em;
     flex-shrink: 0;
 }
 
@@ -707,7 +709,7 @@ li:last-child {
 
 .site-nav a[aria-current="page"] {
     color: var(--link-color);
-    border-bottom-color: var(--link-color);
+    border-bottom-color: var(--logo-blue);
 }
 
 /* The same on every page, and quieter than what is above it */
@@ -760,12 +762,6 @@ li:last-child {
     background-color: var(--frame-color);
 }
 
-/* Archive headings sit quieter than the live sections */
-#past-events h2,
-#past-discussions h2 {
-    color: var(--muted-color);
-}
-
 /* Home: events beside recent work, or above it on a phone */
 .recent-columns {
     display: grid;
@@ -773,7 +769,10 @@ li:last-child {
     gap: 2.25rem 3rem;
 }
 
-.recent-columns h3 {
+.recent-columns h2,
+#join h2,
+#host h2,
+.recent-columns > div > h3 {
     margin: 0 0 1rem;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--border-color);
@@ -782,6 +781,16 @@ li:last-child {
 
 .discussion-item {
     margin-bottom: 1.25rem;
+}
+
+.recent-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    margin-bottom: 0.75rem;
+    border-radius: var(--radius);
 }
 
 .recent-more {
@@ -793,48 +802,48 @@ li:last-child {
     padding: 0.35rem 0; /* tall enough to tap */
 }
 
-/* Entries on Events and Recent Work */
-.work-item {
-    display: grid;
-    grid-template-columns: 9rem 1fr; /* "14 September 2026" on one line */
-    column-gap: 1rem;
+/* Entries on Events and Recent Work: the month, or the kind of work, on the
+   left and its entries on the right, laid out like the members */
+.entry-group {
+    --entry-gap: 0.45rem; /* above and below each entry */
 }
 
-/* only work entries get the padded, hoverable block */
+#recent-work .entry-group {
+    --entry-gap: 0.75rem; /* these have a line more */
+}
+
+.entry-group h3 {
+    font-size: 1rem; /* "September 2026" on one line */
+}
+
 .work-item {
     position: relative;
     isolation: isolate; /* keeps the preview image's z-index inside its entry */
     overflow: hidden;
     /* as far out as the page's own 10px padding: any further and a tablet
        scrolls sideways */
-    padding: 1rem 10px 0.85rem;
+    padding: var(--entry-gap) 10px;
     margin: 0 -10px;
     border-radius: var(--radius);
     transition: background-color 0.15s ease;
+}
+
+.work-item:first-child {
+    margin-top: calc(-1 * var(--entry-gap));
+}
+
+.work-item:last-child {
+    margin-bottom: calc(-1 * var(--entry-gap));
 }
 
 .work-item:hover {
     background-color: var(--hover-color);
 }
 
-/* the line between entries, as wide as the text. A border would curl up at
-   the ends, with the entry's rounded corners. */
-.work-item:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    right: 10px;
-    bottom: 0;
-    left: 10px;
-    border-bottom: 1px solid var(--border-color);
-}
-
-/* everything except the date sits in the right-hand column */
-.work-item > :not(.work-date) {
-    grid-column: 2;
-}
-
+.discussion-item h3,
 .discussion-item h4,
-.work-item h3 {
+.work-item h3,
+.work-item h4 {
     margin: 0 0 0.15rem 0;
     font-size: 1.1rem;
     font-weight: 600;
@@ -842,8 +851,10 @@ li:last-child {
     text-align: left;
 }
 
+.discussion-item h3 a,
 .discussion-item h4 a,
-.work-item h3 a {
+.work-item h3 a,
+.work-item h4 a {
     display: inline-block;
     padding: 0.4rem 0; /* tall enough to tap; the margin keeps the spacing */
     margin: -0.4rem 0;
@@ -851,24 +862,29 @@ li:last-child {
     text-decoration: none;
 }
 
+.discussion-item h3 a:hover,
+.discussion-item h3 a:focus-visible,
 .discussion-item h4 a:hover,
 .discussion-item h4 a:focus-visible,
 .work-item h3 a:hover,
-.work-item h3 a:focus-visible {
+.work-item h3 a:focus-visible,
+.work-item h4 a:hover,
+.work-item h4 a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-.discussion-item p,
-.work-item p {
+.discussion-item p {
     margin: 0.2rem 0;
     line-height: 1.6;
 }
 
-.discussion-date,
-.work-date {
-    grid-column: 1;
-    grid-row: 1;
+.work-item p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.discussion-date {
     margin: 0;
     color: var(--muted-color);
     font-size: 0.85rem;
@@ -881,15 +897,260 @@ li:last-child {
     font-size: 0.9rem;
 }
 
+/* our members, among a piece's authors */
+.work-source b {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+/* the subject of a piece that is not under its subject's heading */
+.subject {
+    display: block;
+    width: fit-content;
+    margin-top: 0.3rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: var(--radius);
+    background-color: #e5f5ff; /* the logo's blue, very pale */
+    color: var(--text-color);
+    font-size: 0.8rem;
+}
+
+/* An entry: its title and date together open what it's about, and the link.
+   The title is not a link itself, as it was too easy to follow by mistake. */
+.work-item .about summary {
+    position: relative;
+    width: auto;
+    padding: 0 1.75rem 0 0;
+    color: var(--text-color);
+    list-style: none;
+    cursor: pointer;
+}
+
+.work-item .about summary::-webkit-details-marker {
+    display: none;
+}
+
+.work-item .about summary:hover {
+    text-decoration: none;
+}
+
+.work-item .about summary::after {
+    content: '';
+    position: absolute;
+    top: 0.3rem;
+    right: 0.35rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--logo-blue);
+    border-bottom: 2px solid var(--logo-blue);
+    transform: rotate(45deg);
+}
+
+.work-item .about[open] > summary::after {
+    top: 0.55rem;
+    transform: rotate(-135deg);
+}
+
+.about .work-source {
+    display: block;
+    line-height: 1.5;
+}
+
+.work-item .about .entry-desc,
+.work-item .entry-link {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem; /* as the date */
+    line-height: 1.5;
+}
+
+.entry-link a {
+    display: inline-block;
+    padding: 0.25rem 0;
+}
+
 /* the newest headline, which work.html's script adds */
 .work-latest {
     overflow-wrap: anywhere;
 }
 
-.entry-desc {
-    margin-top: 0.55rem;
-    max-width: 82ch;
-    line-height: 1.75;
+.work-item .work-latest,
+.work-item .entry-desc {
+    margin-top: 0.25rem;
+    text-wrap: pretty;
+}
+
+/* Said by screen readers, not shown */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The top of Recent Work: the newest pieces, with Integuide AI News beside
+   them */
+.front-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* in line with the subjects below */
+    gap: 1.5rem 2.5rem;
+    margin: 2.75rem 0 2rem;
+}
+
+.front-page .top-story {
+    margin: -0.6rem 0 0;
+    padding: 0.825rem 1.25rem 1.1rem;
+}
+
+.front-page .top-story,
+.front-page .top-story:hover {
+    background-color: var(--news-paper);
+}
+
+.top-story h3,
+.top-story h3 a {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+/* Only the name from the screenshot, level with the heading beside it and
+   with a line under it, as there */
+.masthead {
+    display: block;
+    box-sizing: border-box;
+    overflow: hidden;
+    aspect-ratio: 340 / 32;
+    border-bottom: 2px solid var(--news-ink);
+}
+
+.masthead img {
+    display: block;
+    width: 102.4%;
+    max-width: none;
+    height: auto;
+    margin: -7.1% 0 0 -10.6%;
+    clip-path: inset(24% 0 41%); /* not the lines or the date round the name */
+    /* its paper goes white, then takes the panel's grey */
+    filter: brightness(1.08);
+    mix-blend-mode: multiply;
+}
+
+.top-story .work-latest {
+    margin-top: 0.75rem;
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+.top-story .work-latest a {
+    display: block;
+    margin-top: 0.1rem;
+    color: var(--news-ink);
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    text-wrap: balance;
+}
+
+.top-story .work-latest a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.top-story .work-latest + .entry-desc {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.top-story .work-latest[hidden] + .entry-desc {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.top-story .entry-desc {
+    margin: 0.75rem 0 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.latest {
+    --entry-gap: 0.65rem;
+}
+
+/* named and underlined like the subjects, so it doesn't read as more of
+   Integuide's news */
+.latest h3:first-child {
+    margin: 0 0 0.4rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--logo-blue);
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+.latest h4 {
+    font-size: 1rem;
+}
+
+/* Technical beside Policy, and General/Strategy across the bottom */
+.subjects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2.5rem;
+}
+
+.subjects .entry-group {
+    display: block;
+    padding: 0;
+    border-top: 0;
+}
+
+.subjects .entry-group + .entry-group {
+    margin-top: 0;
+}
+
+.subjects #general {
+    grid-column: 1 / -1;
+}
+
+#general > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+    margin: calc(-1 * var(--entry-gap)) 0;
+}
+
+#general .more {
+    grid-column: 1 / -1;
+}
+
+.more-work .work-item:first-child {
+    margin-top: 0;
+}
+
+#general .more-work {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+}
+
+/* the row above does this for them all, however many there are */
+#general .work-item {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.subjects .entry-group h3 {
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--logo-blue);
+    font-size: 1.1rem;
+}
+
+.subjects h4 {
+    font-size: 1rem;
 }
 
 /* Optional: a faint preview image revealed on hover, masked away from the text */
@@ -905,6 +1166,86 @@ li:last-child {
     pointer-events: none;
     -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 55%);
     mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 55%);
+}
+
+/* The first two sections side by side, and the calendar across both */
+.events-top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+}
+
+#upcoming {
+    grid-column: 1 / -1;
+}
+
+#join h2,
+#host h2 {
+    font-size: 1.25rem;
+}
+
+#join .recent-photo,
+#host .recent-photo {
+    margin: 1.25rem 0 0;
+}
+
+/* side by side, the two photos end level: each fills what its words leave */
+@media (min-width: 641px) {
+    #join,
+    #host {
+        align-items: stretch;
+    }
+
+    #join .content,
+    #host .content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* margins don't merge in a flex column */
+    #host p {
+        margin-top: 0;
+    }
+
+    #join .recent-photo,
+    #host .recent-photo {
+        margin-top: 0.25rem;
+        flex: 1 1 0;
+        height: 0;
+        min-height: 17rem;
+        aspect-ratio: auto;
+    }
+}
+
+/* The older events open under their link */
+.more-events summary {
+    width: fit-content;
+    margin-top: 0.75rem;
+    padding: 0.4rem 0;
+    color: var(--link-color);
+    cursor: pointer;
+}
+
+.more-events summary:hover {
+    text-decoration: underline;
+}
+
+/* in half the page's width, so each month is above its events */
+.more-events .entry-group {
+    display: block;
+    padding: 0;
+    margin-top: 1rem;
+    border-top: 0;
+}
+
+.more-events .entry-group + .entry-group {
+    margin-top: 1.75rem;
+}
+
+.more-events .entry-group h3 {
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-color);
 }
 
 /* Named only here, so an image is downloaded when its entry is first
@@ -931,6 +1272,7 @@ li:last-child {
 
 .org-list li {
     margin: 0;
+    text-align: center; /* a long name takes two lines on a phone */
 }
 
 .org-list a {
@@ -986,13 +1328,24 @@ li:last-child {
         font-size: 1.0625rem;
     }
 
-    .members-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
+    .member-group,
+    .entry-group {
+        display: block;
+        padding: 1.25rem 0;
     }
 
-    .member-card {
-        padding: 0.75rem 0.5rem;
+    .member-group h3,
+    .entry-group h3 {
+        margin-bottom: 0.75rem;
+    }
+
+    .people {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem 1rem;
+    }
+
+    .member-name {
+        font-size: 1rem;
     }
 
     #about .content {
@@ -1055,10 +1408,6 @@ li:last-child {
         grid-template-columns: 1fr;
     }
 
-    #event-photos .photo-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
     .contact-form,
     .contact-details {
         grid-template-columns: minmax(0, 1fr);
@@ -1093,30 +1442,41 @@ li:last-child {
         font-size: 0.9rem;
     }
 
+    .front-page,
+    .subjects,
+    #general > div,
+    #general .more-work,
     .recent-columns {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .front-page .top-story {
+        margin-top: 0;
+        padding-top: 1.1rem;
+    }
+
     .work-item {
-        display: block;
         padding-left: 0;
         padding-right: 0;
         margin-left: 0;
         margin-right: 0;
-        border-radius: 0; /* or it trims the ends of the line below */
     }
 
-    .work-item:not(:last-child)::after {
-        right: 0;
-        left: 0;
-    }
-
-    .discussion-date,
-    .work-date {
+    .discussion-date {
         margin-bottom: 0.2rem;
     }
 
     .calendar-embed iframe {
         height: 470px;
+    }
+
+    /* Events: one column, with what's coming up before hosting */
+    .events-top {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #host {
+        order: 1;
     }
 }

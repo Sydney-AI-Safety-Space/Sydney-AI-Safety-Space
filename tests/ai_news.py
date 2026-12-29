@@ -89,7 +89,7 @@ def open_page(browser, reply, width=390, shot=None, late=False, **options):
         page.screenshot(path=shot)
     line = page.locator('#latest-edition')
     seen = {'ended': len(ended), 'shown': line.evaluate('e => e.getClientRects().length > 0'), 'text': line.text_content(), 'errors': errors,
-            'height': page.locator('body').bounding_box()['height'],
+            'height': page.locator('.top-story').bounding_box()['height'],
             'inside': line.evaluate("e => [...e.children].map(c => c.outerHTML.split('>')[0] + '>')"),
             'sideways': page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')}
     context.close()
@@ -112,7 +112,7 @@ def main():
         got = open_page(browser, issue())
         case('its date and headline', got['shown'] and got['text'] == f'Latest edition, 25 December 2026: {HEADLINE}', got)
         case('the headline links to AI News, and nothing else is added', got['inside'] == [
-            '<a href="https://news.integuide.com/">'], got)
+            '<a href="https://news.integuide.com/" target="_blank" rel="noopener" title="Opens in a new tab">'], got)
         got = open_page(browser, issue('Digest: <img src=x onerror=alert(1)> & <b>bold</b>'))
         case('HTML in it is shown as text', got['text'].endswith(': <img src=x onerror=alert(1)> & <b>bold</b>')
              and len(got['inside']) == 1, got)

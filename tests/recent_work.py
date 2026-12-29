@@ -38,8 +38,9 @@ def atom(*posts):
 
 
 def entry(when, link, title, source):
-    return (f'<div class="work-item"><p class="work-date">{when}</p><h3><a href="{link}">{title}</a></h3>'
-            f'<p class="work-source">{source}</p></div>')
+    return (f'<div class="work-item"><details class="about"><summary><h4>{title}</h4>'
+            f'<span class="work-source"><span class="work-date">{when}</span> &middot; {source}</span></summary>'
+            f'<p class="entry-desc">About it</p><p class="entry-link"><a href="{link}">Read it in full</a></p></details></div>')
 
 
 OLD_PAPER = [('An old paper', 'http://arxiv.org/abs/2501.00001v1', '2025-01-02T01:00:00Z', ['Cy Fox'])]
@@ -64,7 +65,7 @@ def run(web, entries, members=('Ann Lee', 'Bo Ray', 'Cy Fox', 'Flo Day'), papers
     with tempfile.TemporaryDirectory() as folder:
         tool.ROOT = pathlib.Path(folder)
         (tool.ROOT / 'work.html').write_text(''.join(entries))
-        (tool.ROOT / 'members.html').write_text(''.join(f'<h3><a href="#">{m}</a></h3>' for m in members))
+        (tool.ROOT / 'members.html').write_text(''.join(f'<span class="member-name"><a href="#">{m}</a></span>' for m in members))
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = tool.main(today=date(2026, 12, 24))
@@ -163,6 +164,9 @@ case('a new member, and one who has left', code == 1 and 'Di Orr is on members.h
 code, out = run(QUIET, [ON_PAGE, entry('May 2026', 'https://x.test/1', 'May', 'Bo Ray'),
                         entry('1 June 2026', 'https://x.test/2', 'June', 'Cy Fox')])
 case('entries out of order', code == 1 and 'work.html is not newest first' in out, out)
+GROUP = '<div class="entry-group">'
+code, out = run(QUIET, [GROUP, entry('May 2026', 'https://x.test/1', 'May', 'Bo Ray'), GROUP, ON_PAGE])
+case('a newer entry in a later group is not out of order', code == 0 and 'is not newest first' not in out, out)
 code, out = run(QUIET, [entry('Every day', 'https://x.test/2', 'A newsletter', 'Cy Fox'), ON_PAGE,
                         entry('1 December 2025', 'https://x.test/1', 'Last year', 'Bo Ray')])
 case('an entry over a year old, but not the daily one at the top', code == 1 and 'taking it off: Last year' in out

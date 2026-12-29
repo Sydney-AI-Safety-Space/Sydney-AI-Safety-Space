@@ -17,7 +17,8 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
 - `code-of-conduct.html` - linked from the footer, not from the menu; it has a
   copy of both too
 - `static/css/style.css` - Light theme stylesheet with CSS variables
-- `static/photos/` - the photos on `photos.html`; `events.html` uses two of them
+- `static/photos/` - the photos on `photos.html`; `events.html` uses two
+  of them, and `index.html` one
 - `tests/contact_form.py` - browser test for the contact form's page script
 - `tests/contact_form_check.py` - offline test for the weekly contact form check
   (these two share `form_server.py`, a stand-in for the server behind the form)
@@ -40,11 +41,12 @@ All come from the designer's logo files (flat and shaded, with and
 without "SASS" text). Treat a new file from outside as untrusted: read an
 SVG in full before adding it (no script, event attributes, links or
 embedded images).
-- `logo.svg`: the flat logo with text, unchanged. The header shows its left
-  end, the mark without the text (`.site-logo` in the stylesheet).
+- `logo.svg`: the flat logo with text, unchanged. No page shows it; the images
+  below are made from it, and its blue, `#009DFF`, is on the site's
+  buttons and lines (links are a darker shade, to be readable).
 - `logo-mark.png` (94×111): the shaded mark with shadow, from the
-  designer's 2048 px PNG (their shaded SVGs wrap a small raster). It was in
-  the header until December 2026, while the site was dark; no page uses it.
+  designer's 2048 px PNG (their shaded SVGs wrap a small raster). The header
+  shows it on every page (`.site-logo` in the stylesheet).
 - `favicon.ico` (16, 32, 48): the flat mark.
 - `share-image.png` (1200×630, `og:image` and `twitter:image`):
   `logo.svg` with the text fill changed to `#E0E0E0`,

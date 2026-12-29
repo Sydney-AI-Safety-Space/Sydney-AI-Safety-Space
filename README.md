@@ -25,11 +25,17 @@ more are listed, the check fails: for a busy stretch, set each height a
 little above the tallest it prints, and set them back afterwards (it
 notes when a frame is far taller than both lists).
 
-Past Events are written by hand. Once an event has happened, add it as a
-`<div class="work-item">` like the ones there: the date, its title linked
-to its Luma page or to a recap, the venue if it wasn't the space (or the
-speaker, or the recap's author), and a line on what happened. Every event
-gets its own entry, even when a recap covers it.
+Past Events are written by hand: one event with its photo on the left, four
+other recent ones on the right, and the rest by month behind "See more past
+events". Once an event has happened, add it at the top of the right-hand
+column (or feature it, if there is a photo of it) and move the oldest one
+there into its month. Each entry has its title linked to its Luma page or to
+a recap, the day, and one short line on what it was (the venue if it wasn't
+the space, the speaker, or the recap's author). Every event gets its own
+entry, even when a recap covers it.
+
+In Past Discussions a title is plain text, with "Read the article" under it,
+so nobody expects a page about the discussion itself.
 
 To check the page (the first time, install its browser with
 `uv run --with playwright==1.65.3 playwright install chromium`):
@@ -69,9 +75,12 @@ public: pushing a branch publishes its photos, so first ask the people in them.
 
 ## Bringing Recent Work up to date
 
-`work.html` is one list, newest first. It shows each member's latest post,
-and their latest paper or project, if it came out in the last year. Above
-them, Integuide AI News stays first, dated "Every day" (below). To see what is
+`work.html` shows each member's latest paper or project, and their latest
+post, if it came out in the last year. The three newest are at the top, and
+the rest are under Technical, Policy or General/Strategy, newest first in each.
+Each subject shows four, and the page puts any older ones behind a "See more"
+button by itself.
+Integuide AI News stays beside the newest, dated "Every day" (below). To see what is
 missing (it reads the feeds members have, takes about 20 seconds and changes
 nothing):
 
@@ -82,18 +91,41 @@ nothing):
    only mentions them, add its link to `LEFT_OFF` in the script and take the
    next. Open the few pages it names below that too. It ends with whom it
    can't look for: ask them.
-2. Add the entry to `work.html` in its place by date, and take out that
-   member's older one of the same kind (a post, or a paper or project),
+2. Read the piece and choose its subject (below). Nobody has to be asked: say in
+   the pull request what went where, and which ones were hard to place.
+3. Add the entry to `work.html`: at the top of Latest from Our Members, with its
+   subject in a label as the others there have, moving the oldest one there to
+   the subject on its label and taking the label off (or straight to its
+   subject, with no label, if it is older), and take out that member's older one of the same kind (a post, or a paper or project),
    unless it is still the latest of another member it names. Put the link you
    took out, and any other piece you decide against, in `LEFT_OFF`: the script
    lists everything from the 30 days before a member's newest entry, whichever
    kind it is, until it is in one place or the other. Copy the title from the
    page it links to; the date is the day it was posted in Sydney, or the one
-   the page prints. Describe it in one plain sentence that says what the piece
-   says: no praise, and nothing about the author that they didn't write.
-3. Make its preview image (below), and delete one that nothing uses any more.
-4. Run the script again until it lists nothing, then `python3 tests/recent_work.py`
+   the page prints. Describe it in one short, plain line that says what the piece
+   says: no praise, and nothing about the author that they didn't write. It
+   opens when somebody clicks the title or the date,
+   with the link to the piece under it, which opens
+   in a new tab: copy how another entry does it. Put our members' names in `<b>`.
+4. Make its preview image (below), and delete one that nothing uses any more.
+5. Run the script again until it lists nothing, then `python3 tests/recent_work.py`
    if you changed the script.
+
+The subject is what the piece is about, not which group its author is in on the
+Members page:
+
+- **Technical**: how AI systems work, fail, are tested or are made safe.
+  Experiments, evaluations, interpretability, control, security, how groups of
+  agents behave, and tools or datasets for any of these.
+- **Policy**: what governments, courts, companies or the public should do or are
+  doing about AI. Law, regulation, governance, standards, public participation.
+- **General/Strategy**: everything else. Where the field or AI is heading, what
+  to work on, courses, community and events, essays and reviews.
+
+If two fit, go by what most of the piece argues, not by its title. A technical
+result with a paragraph on what regulators should do is Technical; a proposal
+for a law that explains how models work is Policy. If it is still not clear,
+use General/Strategy.
 
 When somebody joins, the script says so until they are added to `MEMBERS`
 with their feeds (a Substack's is its address and `/feed`). When somebody
@@ -107,16 +139,18 @@ The newest headline under Integuide AI News needs no upkeep. The page asks
 `https://news.integuide.com/api/latest` for it each time somebody opens it, and
 shows it with its date. If that server is slow, down, or doesn't allow our site
 to read the answer (its `Access-Control-Allow-Origin` header), the entry simply
-has no headline. To check the page:
+has no headline. It is in Fraunces, the font Integuide uses, which comes from
+Google Fonts once there is a headline to show. To check the page:
 
     uv run --with playwright==1.65.3 python tests/ai_news.py
 
 ## The home page's recent activity
 
-"Recent Activity" on `index.html` shows three recent events (or runs of them)
-from `events.html` beside the latest three pieces from `work.html`, copied by
-hand. When you add something newer to either page, change it here too: the
-date, title, link and the line under it.
+"Recent Activity" on `index.html` shows one recent event from `events.html`,
+with a photo of that event from `photos.html`, beside the three pieces
+under Latest from Our Members on `work.html`, copied by hand. When you add
+something newer to either page, change it here too: the date, title, link and
+the line under it.
 
 ## Adding a preview image to a Recent Work entry
 
@@ -144,7 +178,7 @@ The path is relative to `static/css/`, not to the page. That is because
 location. `../work-NAME.jpg` therefore points at `static/work-NAME.jpg`,
 and works whether the site is served over HTTP or opened as a local file.
 
-Aim for roughly 150KB per image. The screenshot is shown at 28% opacity and
+Aim for roughly 150KB per image. The screenshot is shown at 12% opacity and
 masked to the right-hand third of the entry, so quality barely matters. Dark
 pages will be very subtle; light pages will show more. Only the right side is
 visible, so choose a crop with something worth seeing there - a figure or a
