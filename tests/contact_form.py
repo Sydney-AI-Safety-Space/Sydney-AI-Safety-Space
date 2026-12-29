@@ -35,8 +35,12 @@ UNSURE = 'We could not confirm that your message was sent. To be sure, please em
 SLOW = ('This is taking longer than usual. Your message may still reach us, '
         'but to be sure, please email us directly.')
 SENDING = 'Sending...'
-ERROR_RED = 'rgb(255, 157, 157)'
+ERROR_RED = 'rgb(179, 38, 30)'
 FIELDS = ('name', 'email', 'message')
+BAD_EMAIL = 'Enter a valid email, like name@example.com'
+# The line under the Message label, read out with the field.
+HINT = ('Planning a visit? Tell us roughly when you would like to come and we will '
+        'look out for you on the day.')
 
 
 def form_address():
@@ -230,12 +234,12 @@ def run(browser_type, device, shots, label):
         form.load()
         form.submit(name='', email='', message='')
         case('empty form: three messages, focus on Name, nothing sent',
-             form.errors() == {'name': 'Enter your name', 'email': 'Enter a valid email',
+             form.errors() == {'name': 'Enter your name', 'email': 'Enter your email',
                                'message': 'Enter a message'}
              and form.focused() == 'cf-name' and not form.sent and form.status() == '')
         for f in FIELDS:
             expect(form.page.locator(f'#cf-{f}')).to_have_accessible_description(
-                form.errors()[f])
+                (HINT + ' ' if f == 'message' else '') + form.errors()[f])
             expect(form.page.locator(f'#cf-{f}')).to_have_attribute('aria-invalid', 'true')
             expect(form.page.locator(f'#cf-{f}-error')).to_have_role('alert')
         case('the focused bad field shows focus, not the error red',
@@ -251,7 +255,7 @@ def run(browser_type, device, shots, label):
         form.load()
         form.submit(name='test', email='test', message='test')
         case('"test" in every box: "Enter a valid email" under Email, nothing sent',
-             form.errors() == {'name': '', 'email': 'Enter a valid email', 'message': ''}
+             form.errors() == {'name': '', 'email': BAD_EMAIL, 'message': ''}
              and form.focused() == 'cf-email' and not form.sent)
         form.shot(shots, f'{label}-0-test-everywhere')
 
@@ -259,7 +263,7 @@ def run(browser_type, device, shots, label):
             form.load()
             form.submit(email=email)
             case(f'email {email!r}: "Enter a valid email", focus on Email, nothing sent',
-                 form.errors() == {'name': '', 'email': 'Enter a valid email', 'message': ''}
+                 form.errors() == {'name': '', 'email': BAD_EMAIL, 'message': ''}
                  and form.focused() == 'cf-email' and not form.sent)
             if email == 'test':
                 form.shot(shots, f'{label}-2-bad-email')
@@ -274,7 +278,7 @@ def run(browser_type, device, shots, label):
         form.page.press('#cf-email', 'Tab')
         case('typing in a still-bad field leaves its message untouched',
              form.page.evaluate('window.rewrites') == 0 and
-             form.errors()['email'] == 'Enter a valid email')
+             form.errors()['email'] == BAD_EMAIL)
 
         # A phone's Go key, or Enter, in the bad field itself: focus does
         # not move, so the message must be an alert to be announced.
@@ -282,7 +286,7 @@ def run(browser_type, device, shots, label):
         form.fill(email='test')
         form.page.press('#cf-email', 'Enter')
         case('Enter in a bad email field: message shown, nothing sent',
-             form.errors()['email'] == 'Enter a valid email' and
+             form.errors()['email'] == BAD_EMAIL and
              form.focused() == 'cf-email' and not form.sent)
 
         form.page.evaluate("""() => { const e = document.querySelector('#cf-email');
@@ -337,7 +341,7 @@ def run(browser_type, device, shots, label):
         form.fill(email='test')
         form.page.click('.contact-form button[type=submit]')
         case('a field problem after a failure hides the old failure line',
-             form.status() == '' and form.errors()['email'] == 'Enter a valid email')
+             form.status() == '' and form.errors()['email'] == BAD_EMAIL)
 
         # None of these says yes or no, so the page says neither "thanks" nor
         # "could not be sent": the message may have gone.

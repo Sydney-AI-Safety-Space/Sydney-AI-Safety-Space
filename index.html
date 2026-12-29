@@ -22,37 +22,42 @@
     <meta name="twitter:image:alt" content="Sydney AI Safety Space Logo">
 </head>
 <body>
-    <!--
-    <section id="logo-header" class="container">
-        <div class="content" style="display: flex; justify-content: center; align-items: center; padding-top: 20px;">
-            <div class="logo" style="max-width: 240px; width: 100%;">
-                <img src="static/logo.svg" alt="Sydney AI Safety Space Logo" style="width: 100%; height: auto; border-radius: 8px; display: block; margin: 0 auto;">
-            </div>
-        </div>
-    </section>
-    -->
+    <header class="site-header">
+        <h1 class="site-title"><img src="static/logo.svg" width="22" height="22" alt="" class="site-logo">Sydney AI Safety Space</h1>
+        <nav class="site-nav" aria-label="Main">
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="members.html">Members</a>
+            <a href="events.html">Events</a>
+            <a href="work.html">Recent Work</a>
+            <a href="photos.html">Photos</a>
+        </nav>
+    </header>
 
-    <h2 class="site-title"><img src="static/logo-mark.png" alt="" class="site-logo">Sydney AI Safety Space</h2>
-
-    <nav class="site-nav">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="members.html">Members</a>
-        <a href="events.html">Events</a>
-        <a href="work.html">Recent Work</a>
-        <a href="photos.html">Photos</a>
-    </nav>
-
+    <main>
     <section id="about" class="container">
         <div class="content">
-            <p>The Sydney AI Safety Space is a volunteer run and donation-supported coworking space based at <a href="https://www.google.com/maps/search/?api=1&amp;query=3+Little+Queen+St,+Chippendale+NSW+2008" target="_blank" rel="noopener noreferrer">Broad Church, 3 Little Queen St, Chippendale</a>.</p>
-            <p>We provide free office space for people working in or trying to enter the field of AI safety (including policy work, technical research, field building, personal study, or other projects).</p>
+            <div class="intro">
+                <p class="lead">A free coworking space for people working on AI safety</p>
+                <p>The Sydney AI Safety Space (SASS) is a volunteer-run and donation-supported coworking space based at <a href="https://www.google.com/maps/search/?api=1&amp;query=3+Little+Queen+St,+Chippendale+NSW+2008">Broad Church, 3&nbsp;Little&nbsp;Queen&nbsp;St, Chippendale</a>. Hunter Jay looks after the space.</p>
+                <p>We provide free office space for people working in or trying to enter the field of AI safety (including policy work, technical research, field building, personal study, or other projects).</p>
+            </div>
+            <!-- Also under "Planning Your Visit" and Location below, and the
+                 lunch on events.html: change them together. -->
+            <div class="visiting">
+                <dl>
+                    <dt>Open</dt><dd>9am to 5pm, every day</dd>
+                    <dt>Group lunch</dt><dd>Mondays at 12:30pm</dd>
+                    <dt>Nearest station</dt><dd>Redfern</dd>
+                </dl>
+                <a class="button button-main" href="#plan">Plan a visit</a>
+            </div>
         </div>
     </section>
 
     <section id="community-photo" class="container">
         <div class="content">
             <div class="gallery">
-                <img src="static/gallery-people-small.jpg" width="1000" height="753" alt="Members coworking in the Sydney AI Safety Space">
+                <img src="static/gallery-people-small.jpg" srcset="static/gallery-people-small.jpg 1000w, static/gallery-people.jpg 1600w" sizes="(min-width: 820px) 530px, 100vw" width="1000" height="753" alt="Members coworking in the Sydney AI Safety Space">
                 <img src="static/gallery-kitchen-small.jpg" width="800" height="670" alt="The communal kitchen and lounge at Broad Church">
                 <img src="static/gallery-door-small.jpg" width="800" height="670" alt="The Broad Church building at 3 Little Queen St">
             </div>
@@ -61,52 +66,112 @@
 
     <section id="visit" class="container">
         <div class="content">
-            <h3>Visit Us</h3>
-            <p>Come cowork with us for free! Anyone interested in AI safety can drop by as a guest, for lunch, or for regular coworking. You're welcome to keep coming back as often as you like. Just <a href="mailto:contact@sydneyaisafetyspace.org">email us</a> or fill in the <a href="#contact">contact form</a> below to let us know you're coming, and we'll add you to the Slack (shared with Australian EAs) to introduce yourself to the community.</p>
+            <h2>Visit Us</h2>
+            <p>Come cowork with us for free! Anyone interested in AI safety can drop by as a guest, for lunch, or for regular coworking. You're welcome to keep coming back as often as you like. You'll have:</p>
+            <ul>
+                <li>Wi-Fi, monitors, standing desks, meeting rooms, and collaborative areas.</li>
+                <li>Company: an average of around seven members are here, and there's a group lunch every Monday.</li>
+                <li>An invitation to the Slack (shared with Australian EAs), to introduce yourself to the community.</li>
+            </ul>
 
-            <!-- The day and time are on events.html too: change both. -->
-            <p><a href="events.html#lunches">Monday lunches</a> at 12:30pm are generally the best time to visit if you're new.</p>
+            <h3 id="plan">Planning Your Visit</h3>
+            <p>Just <a href="mailto:contact@sydneyaisafetyspace.org">email us</a> or fill in the <a href="#contact">contact form</a> below to let us know you're coming.</p>
+
+            <!-- Also in the panel at the top, and the lunch on events.html:
+                 change them together. -->
+            <p>We're open 9am to 5pm, Monday to Sunday. <a href="events.html#lunches">Monday lunches</a> at 12:30pm are generally the best time to visit if you're new.</p>
 
             <p>When you arrive, push open the door (or buzz if it's locked), and come up the stairs to the coworking area.</p>
 
-            <p>Our space operates on a hot desking model, with an average occupancy of around five members:</p>
+            <details class="more">
+                <summary>Accessibility: a step and stairs</summary>
+                <p>There is a step at the entrance, and the stairs are the only way up. If the stairs would be difficult for you, you're welcome to use the tables and call pod downstairs. Let us know before you come and we'll work out how we can help.</p>
+            </details>
+
             <ul>
-                <li>No permanently assigned desks - choose any available workspace when you arrive.</li>
-                <li>We have meeting rooms, standing desks, and collaborative areas.</li>
-                <li>Clear your workspace at the end of each day.</li>
+                <li>Our space operates on a hot desking model &ndash; choose any available workspace when you arrive.</li>
                 <li>Booking is optional, otherwise it's first-come, first-served for desk space, with priority access for members.</li>
+                <li>Clear your workspace at the end of each day.</li>
+                <li>Everyone who comes follows our <a href="code-of-conduct.html">code of conduct</a>.</li>
             </ul>
+        </div>
+    </section>
+
+    <section id="recent" class="container">
+        <div class="content">
+            <h2>Recent Activity</h2>
+            <!-- Three from events.html and three from work.html, copied by
+                 hand. Change them when those pages change: README, "The home
+                 page's recent activity". -->
+            <div class="recent-columns">
+                <div>
+                    <h3>Events</h3>
+                    <div class="discussion-item">
+                        <p class="discussion-date">8&ndash;11 December 2026</p>
+                        <h4><a href="https://huangvanessa.substack.com/p/events-maxxing-with-sass">AI Safety Events During NeurIPS in Sydney</a></h4>
+                        <p class="discussion-source">Six events, with a recap by Vanessa Huang</p>
+                    </div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">11 December 2026</p>
+                        <h4><a href="https://luma.com/2g9mbrbb">The State of Play on AI Regulation</a></h4>
+                        <p class="discussion-source">Talk by Devon Whittle, Global Shield Australia</p>
+                    </div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">10 December 2026</p>
+                        <h4><a href="https://luma.com/rp8yp5rz">Safety for Swarms &amp; Multi-Agent Systems</a></h4>
+                        <p class="discussion-source">Meetup on multi-agent evaluations, monitoring and control</p>
+                    </div>
+                    <p class="recent-more"><a href="events.html">See all events</a></p>
+                </div>
+                <div>
+                    <h3>Recent Work</h3>
+                    <div class="discussion-item">
+                        <p class="discussion-date">12 December 2026</p>
+                        <h4><a href="https://www.lesswrong.com/posts/FxtvCTsTeADcT8XgH/analytical-lenses-for-large-scale-multi-agent-systems">Analytical Lenses for Large-Scale Multi-Agent Systems</a></h4>
+                        <p class="discussion-source">Stephen Elliott &middot; LessWrong</p>
+                    </div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">5 December 2026</p>
+                        <h4><a href="https://www.lesswrong.com/posts/yg46hoKTRPE8AYGRq/detecting-steganographic-reasoning-capability-via-transfer">Detecting Steganographic Reasoning Capability via Transfer Learning Effects</a></h4>
+                        <p class="discussion-source">Harry Wu with three co-authors &middot; LessWrong</p>
+                    </div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">11 November 2026</p>
+                        <h4><a href="https://www.lesswrong.com/posts/yZhcnappMq8HPbLwE/day-1-pre-notes-strategy-course-august-2026-version">Day 1 Pre-Notes—Strategy Course (August 2026 Version)</a></h4>
+                        <p class="discussion-source">Chris Leong &middot; LessWrong</p>
+                    </div>
+                    <p class="recent-more"><a href="work.html">See all recent work</a></p>
+                </div>
+            </div>
         </div>
     </section>
 
     <section id="orgs" class="container">
         <div class="content">
-            <h3>Where Our Members Work in AI Safety</h3>
+            <h2>Where Our Members Work in AI Safety</h2>
             <ul class="org-list">
-                <li><a href="https://harmonyintelligence.com/" target="_blank" rel="noopener noreferrer">Harmony Intelligence</a></li>
-                <li><a href="https://www.arcadiaimpact.org/" target="_blank" rel="noopener noreferrer">Arcadia Impact</a></li>
-                <li><a href="https://lyptusresearch.org/" target="_blank" rel="noopener noreferrer">Lyptus Research</a></li>
-                <li><a href="https://law-ai.org/" target="_blank" rel="noopener noreferrer">Institute for Law & AI</a></li>
-                <li><a href="https://www.taraprogram.org/" target="_blank" rel="noopener noreferrer">Technical Alignment Research Accelerator</a></li>
-                <li><a href="https://www.goodancestors.org.au/" target="_blank" rel="noopener noreferrer">Good Ancestors</a></li>
-                <li><a href="https://far.ai/" target="_blank" rel="noopener noreferrer">FAR AI</a></li>
-                <li><a href="https://www.gigascale-labs.org/" target="_blank" rel="noopener noreferrer">Gigascale Laboratories</a></li>
-                <li><a href="https://faultlineai.com/" target="_blank" rel="noopener noreferrer">Fault Line AI</a></li>
+                <li><a href="https://harmonyintelligence.com/">Harmony Intelligence</a></li>
+                <li><a href="https://www.arcadiaimpact.org/">Arcadia Impact</a></li>
+                <li><a href="https://lyptusresearch.org/">Lyptus Research</a></li>
+                <li><a href="https://law-ai.org/">Institute for Law & AI</a></li>
+                <li><a href="https://www.taraprogram.org/">Technical Alignment Research Accelerator</a></li>
+                <li><a href="https://www.goodancestors.org.au/">Good Ancestors</a></li>
+                <li><a href="https://far.ai/">FAR.AI</a></li>
+                <li><a href="https://www.gigascale-labs.org/">Gigascale Laboratories</a></li>
+                <li><a href="https://faultlineai.com/">Fault Line AI</a></li>
             </ul>
-            <p class="org-footnote">Plus members in industry, independent researchers, and students - <a href="members.html">see all members</a>.</p>
+            <p class="org-footnote">Plus members in industry, independent researchers, and students &ndash; <a href="members.html">see all members</a>.</p>
         </div>
     </section>
 
     <section id="contact" class="container">
         <div class="content">
-            <h3>Contact</h3>
+            <h2>Contact</h2>
             <p>Interested in visiting or have questions? Get in touch:</p>
-            <div class="contact-layout">
-                <div class="contact-details">
-                    <p class="contact-detail"><span>Email</span><a href="mailto:contact@sydneyaisafetyspace.org">contact@sydneyaisafetyspace.org</a></p>
-                    <p class="contact-detail"><span>Phone</span><a href="tel:+61422420037">+61 422 420 037</a></p>
-                    <p class="contact-note">Planning a visit? Tell us roughly when you would like to come and we will look out for you on the day.</p>
-                </div>
+            <div class="contact-details">
+                <p class="contact-detail"><span>Email</span><a href="mailto:contact@sydneyaisafetyspace.org">contact@sydneyaisafetyspace.org</a></p>
+                <p class="contact-detail"><span>Phone</span><a href="tel:+61422420037">+61 422 420 037</a></p>
+            </div>
 
             <!-- This address is a small function of ours on another server, which
                  emails each message to contact@sydneyaisafetyspace.org. That
@@ -114,24 +179,30 @@
                  mailto links on this page: to change who receives messages,
                  follow "Contact Form" in CLAUDE.md. -->
             <form class="contact-form" action="https://news.integuide.com/api/sass-contact" method="POST">
-                <label for="cf-name">Name</label>
-                <input id="cf-name" type="text" name="name" autocomplete="name" required aria-describedby="cf-name-error">
-                <p class="field-error" id="cf-name-error" role="alert" hidden></p>
+                <div class="field">
+                    <label for="cf-name">Name</label>
+                    <input id="cf-name" type="text" name="name" autocomplete="name" required aria-describedby="cf-name-error">
+                    <p class="field-error" id="cf-name-error" role="alert" hidden></p>
+                </div>
 
-                <label for="cf-email">Email</label>
-                <input id="cf-email" type="email" name="email" autocomplete="email" required aria-describedby="cf-email-error">
-                <p class="field-error" id="cf-email-error" role="alert" hidden></p>
+                <div class="field">
+                    <label for="cf-email">Email</label>
+                    <input id="cf-email" type="email" name="email" autocomplete="email" required aria-describedby="cf-email-error">
+                    <p class="field-error" id="cf-email-error" role="alert" hidden></p>
+                </div>
 
-                <label for="cf-message">Message</label>
-                <textarea id="cf-message" name="message" rows="5" placeholder="Hi, I am Sam - I would like to drop by on Tuesday around 10am." required aria-describedby="cf-message-error"></textarea>
-                <p class="field-error" id="cf-message-error" role="alert" hidden></p>
+                <div class="field field-wide">
+                    <label for="cf-message">Message</label>
+                    <p class="field-hint" id="cf-message-hint">Planning a visit? Tell us roughly when you would like to come and we will look out for you on the day.</p>
+                    <textarea id="cf-message" name="message" rows="5" placeholder="Hi, I am Sam - I would like to drop by on Tuesday around 10am." required aria-describedby="cf-message-hint cf-message-error"></textarea>
+                    <p class="field-error" id="cf-message-error" role="alert" hidden></p>
+                </div>
 
                 <p class="cf-hp" aria-hidden="true"><label for="cf-hp">Leave this field empty</label><input id="cf-hp" type="text" name="leave_empty" tabindex="-1" autocomplete="off"></p>
 
                 <button type="submit">Send message</button>
                 <p class="form-status" role="status" aria-live="polite" hidden></p>
             </form>
-            </div>
 
             <script>
             // Submit in the background so visitors stay on this page. If
@@ -149,7 +220,7 @@
                 var EMAIL = /^[\w.!#$&'*+\/=^`{|}~-]+@[a-z\d]([a-z\d-]{0,61}[a-z\d])?(\.[a-z\d]([a-z\d-]{0,61}[a-z\d])?)+$/i;
                 var checks = [
                     { field: form.querySelector('#cf-name'), say: 'Enter your name' },
-                    { field: form.querySelector('#cf-email'), say: 'Enter a valid email',
+                    { field: form.querySelector('#cf-email'), empty: 'Enter your email', say: 'Enter a valid email, like name@example.com',
                       ok: function (value) { return EMAIL.test(value); } },
                     { field: form.querySelector('#cf-message'), say: 'Enter a message' }
                 ];
@@ -157,14 +228,14 @@
                     var value = c.field.value.trim();
                     return value !== '' && c.field.validity.valid && (!c.ok || c.ok(value));
                 }
-                // Show or clear the message under a field. It is the field's
+                // Show or clear the message under a field. It is in the field's
                 // aria-describedby, read with the field when focus lands, and
                 // a role="alert", read when it appears (for Enter in a field
                 // that already has focus).
                 function check(c) {
                     var good = valid(c);
-                    var error = document.getElementById(c.field.getAttribute('aria-describedby'));
-                    error.textContent = good ? '' : c.say;
+                    var error = document.getElementById(c.field.id + '-error');
+                    error.textContent = good ? '' : c.empty && !c.field.value.trim() ? c.empty : c.say;
                     error.hidden = good;
                     if (good) c.field.removeAttribute('aria-invalid');
                     else c.field.setAttribute('aria-invalid', 'true');
@@ -276,15 +347,16 @@
 
     <section id="location" class="container">
         <div class="content">
-            <h3>Location</h3>
+            <h2>Location</h2>
             <p><strong>Address:</strong> Broad Church, 3 Little Queen St, Chippendale NSW 2008</p>
+            <p><strong>Getting here:</strong> We recommend the train. We're walking distance from Redfern and Central stations (Redfern is closer), and there are bus stops nearby. Street parking is limited, and on our street it's paid and timed.</p>
             <div class="map-container">
                 <iframe
                     title="Map of 3 Little Queen St, Chippendale"
                     src="https://maps.google.com/maps?q=3%20Little%20Queen%20St%2C%20Chippendale%20NSW%202008&t=&z=16&ie=UTF8&iwloc=&output=embed"
                     width="100%" 
                     height="400" 
-                    style="border:0; border-radius: 8px;" 
+                    style="border:0; border-radius: 3px;" 
                     allowfullscreen="" 
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade">
@@ -293,78 +365,58 @@
         </div>
     </section>
 
-    <!--
-    <section id="other-spaces" class="container">
-        <div class="content">
-            <h3>Sister AI Safety Coworking Spaces</h3>
-            <div class="space-list">
-                <div class="space-item">
-                    <h4>Singapore AI Safety Hub (Singapore)</h4>
-                    <p>Wework, 22 Cross St, Singapore 048421</p>
-                    <p><a href="www.aisafety.sg">aisafety.sg</a> | Contact: <a href="mailto:valerie@aisafety.sg">valerie@aisafety.sg</a></p>
-                </div>
-                
-                <div class="space-item">
-                    <h4>LISA (London)</h4>
-                    <p>25 Holywell Row, London, EC2A 4XE, United Kingdom</p>
-                    <p><a href="https://www.safeai.org.uk/ ">safeai.org.uk</a> | Contact: <a href="mailto:info@safeai.org.uk">info@safeai.org.uk</a></p>
-                </div>
-                
-                <div class="space-item">
-                    <h4>Trajectory Labs (Toronto)</h4>
-                    <p>30 Adelaide Street East, Toronto ON, M5V2M7, Canada</p>
-                    <p><a href="https://www.trajectorylabs.org/">trajectorylabs.org</a> | Contact: <a href="mailto:mario.gibney@trajectorylabs.org">mario.gibney@trajectorylabs.org</a></p>
-                </div>
-            </div>
-        </div>
-    </section>
-    -->
-
     <section id="thanks" class="container">
         <div class="content">
-            <h3>Thanks to Our Supporters</h3>
+            <h2>Thanks to Our Supporters</h2>
             <div class="supporters-list">
                 <div class="supporter-item">
-                    <h4>The AI Safety Tactical Opportunities Fund</h4>
+                    <h3>The AI Safety Tactical Opportunities Fund</h3>
                     <p>Our largest donor, who provided the bulk of our funding through 2026.</p>
                 </div>
                 <div class="supporter-item">
-                    <h4>Brayden McLean</h4>
+                    <h3>Brayden McLean</h3>
                     <p>A significant donor and supporter of the space.</p>
                 </div>
                 <div class="supporter-item">
-                    <h4>Ryan Kidd</h4>
+                    <h3>Ryan Kidd</h3>
                     <p>An early sponsor who provided funding to quickly establish the space.</p>
                 </div>
                 <div class="supporter-item">
-                    <h4>BlueDot Impact</h4>
-                    <p>Who sponsored multiple SASS community events.</p>
+                    <h3>BlueDot Impact</h3>
+                    <p>Sponsored multiple SASS community events.</p>
                 </div>
                 <div class="supporter-item">
-                    <h4>Good Ancestors Policy</h4>
+                    <h3>Good Ancestors Policy</h3>
                     <p>Our fiscal sponsor, administering our finances and handling our legal structure.</p>
                 </div>
                 <div class="supporter-item">
-                    <h4>Broad Church</h4>
+                    <h3>Broad Church</h3>
                     <p>The Chippendale community space that hosts our coworking area.</p>
                 </div>
                 <div class="supporter-item">
-                    <h4>Soroush Pour & Yanni Kyriacos</h4>
+                    <h3>Soroush Pour & Yanni Kyriacos</h3>
                     <p>Early supporters and volunteers who helped establish the space.</p>
                 </div>
             </div>
             <div id="donate" class="donate">
                 <p class="donate-lead">
-                    Interested in supporting the Sydney AI Safety Space? <a href="mailto:contact@sydneyaisafetyspace.org">Get in touch</a>, or donate below!
+                    Donations pay for the lease of the space. Interested in supporting the Sydney AI Safety Space? <a href="mailto:contact@sydneyaisafetyspace.org">Get in touch</a>, or donate below!
                 </p>
                 <!-- Stripe payment links: one-off (amount editable) and monthly. -->
                 <p class="donate-links">
-                    <a class="donate-button" href="https://donate.stripe.com/bJeeVcbcw6L6cho3pO0x200" target="_blank" rel="noopener noreferrer">Donate</a>
-                    <a class="donate-button" href="https://donate.stripe.com/14A6oG5Sc9Xi1CK3pO0x202" target="_blank" rel="noopener noreferrer">Donate monthly</a>
+                    <a class="donate-button button-main" href="https://donate.stripe.com/bJeeVcbcw6L6cho3pO0x200">Donate</a>
+                    <a class="donate-button" href="https://donate.stripe.com/14A6oG5Sc9Xi1CK3pO0x202">Donate monthly</a>
                 </p>
             </div>
         </div>
     </section>
+    </main>
+
+    <footer class="site-footer">
+        <a href="mailto:contact@sydneyaisafetyspace.org">contact@sydneyaisafetyspace.org</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=3+Little+Queen+St,+Chippendale+NSW+2008">3 Little Queen St, Chippendale</a>
+        <a href="code-of-conduct.html">Code of conduct</a>
+    </footer>
 
 </body>
 </html>

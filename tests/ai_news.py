@@ -112,7 +112,7 @@ def main():
         got = open_page(browser, issue())
         case('its date and headline', got['shown'] and got['text'] == f'Latest edition, 25 December 2026: {HEADLINE}', got)
         case('the headline links to AI News, and nothing else is added', got['inside'] == [
-            '<a href="https://news.integuide.com/" target="_blank" rel="noopener noreferrer">'], got)
+            '<a href="https://news.integuide.com/">'], got)
         got = open_page(browser, issue('Digest: <img src=x onerror=alert(1)> & <b>bold</b>'))
         case('HTML in it is shown as text', got['text'].endswith(': <img src=x onerror=alert(1)> & <b>bold</b>')
              and len(got['inside']) == 1, got)

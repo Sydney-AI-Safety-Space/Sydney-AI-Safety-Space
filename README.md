@@ -6,8 +6,8 @@ More at https://sydneyaisafetyspace.org
 
 Upcoming events on `events.html` are Luma's own embed of our calendar,
 https://luma.com/sydney-ai-safety-space: add, change or cancel an event on
-Luma and the page follows by itself. The embed uses Luma's dark theme and
-its compact list (`?lt=dark&compact=true`); Luma's card layout would also
+Luma and the page follows by itself. The embed uses Luma's light theme and
+its compact list (`?lt=light&compact=true`); Luma's card layout would also
 show guests' profile photos.
 
 Luma never tells the page how tall its list is, so the frame has a fixed
@@ -111,6 +111,13 @@ has no headline. To check the page:
 
     uv run --with playwright==1.65.3 python tests/ai_news.py
 
+## The home page's recent activity
+
+"Recent Activity" on `index.html` shows three recent events (or runs of them)
+from `events.html` beside the latest three pieces from `work.html`, copied by
+hand. When you add something newer to either page, change it here too: the
+date, title, link and the line under it.
+
 ## Adding a preview image to a Recent Work entry
 
 Entries on `work.html` can show a faint screenshot of the work when hovered.
@@ -146,7 +153,7 @@ chart rather than empty margin.
 If a screenshot reads too faint or too bright, override the opacity on that
 entry alongside the image:
 
-    style="--entry-shot: url('../work-NAME.jpg'); --entry-shot-opacity: 0.5"
+    style="--entry-shot: url('../work-NAME.jpg'); --entry-shot-opacity: 0.2"
 
-Dark screenshots generally need a higher value than light ones. The default
-is 0.28.
+Dark screenshots generally need a lower value than light ones. The default
+is 0.12: the words over the image are dark, so it has to be faint.

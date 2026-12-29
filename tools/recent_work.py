@@ -170,7 +170,7 @@ def read_page(page):
     entries = []
     for item in page.split('<div class="work-item"')[1:]:
         when = clean(re.search(r'class="work-date">(.*?)</p>', item, re.S)[1])
-        link, title = re.search(r'<h4><a href="([^"]+)"[^>]*>(.*?)</a>', item, re.S).groups()
+        link, title = re.search(r'<h3><a href="([^"]+)"[^>]*>(.*?)</a>', item, re.S).groups()
         source = clean(re.search(r'class="work-source">(.*?)</p>', item, re.S)[1])
         day = None
         if when != 'Every day':
@@ -193,7 +193,7 @@ def main(today=None):
         if day and day < year_ago:
             problems.append(f'work.html: over a year old, consider taking it off: {title}')
 
-    listed = re.findall(r'<h4>(.*?)</h4>', (ROOT / 'members.html').read_text(), re.S)
+    listed = re.findall(r'<h3>(.*?)</h3>', (ROOT / 'members.html').read_text(), re.S)
     listed = {clean(name) for name in listed}
     for name in sorted(listed - MEMBERS.keys()):
         problems.append(f'{name} is on members.html but not in tools/recent_work.py: find their feeds')

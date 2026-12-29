@@ -1,16 +1,38 @@
 :root {
-    color-scheme: dark; /* or the scrollbar is a light strip beside the page */
-    --bg-color: #121212;
-    --text-color: #e0e0e0;
-    --link-color: #a1cdff;
-    --header-color: #e0e0e0;
-    --border-color: #333333;
+    /* white, black and blue, as in the logo */
+    color-scheme: light;
+    --bg-color: #ffffff;
+    --text-color: #1f2224;
+    --link-color: #0062ab; /* the logo's blue, dark enough to read: 6.2:1 */
+    --button-text: #ffffff; /* on a blue button */
+    --button-hover: #00497f;
+    --hover-color: #f3f5f6; /* behind an entry under the pointer */
+    --frame-color: #f7f7f7; /* near Luma's own, while it loads */
+    --shot-opacity: 0.12; /* preview images: faint, as the words over them are dark */
+    --header-color: #0c0d0e;
+    --border-color: #d8dbde;
+    --muted-color: #55595d; /* labels, dates, notes */
+    --quiet-color: #63676b; /* menu, placeholders, button edges */
+    --field-border: #84888c;
+    --underline-color: #92969a; /* links in the text colour: members, organisations */
+    --error-color: #b3261e;
+    --radius: 3px;
+    --section-gap: 4rem; /* between sections; under a heading it is 1rem */
 }
 
 html {
     /* always reserve the scrollbar gutter, so short pages do not shift
        the centred column sideways relative to long ones */
     scrollbar-gutter: stable;
+    /* a link to a part of the page stops with some space above it */
+    scroll-padding-top: 1.5rem;
+}
+
+/* and glides there, unless the visitor's device is set to reduce motion */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
 }
 
 body {
@@ -19,9 +41,10 @@ body {
     max-width: 800px;
     margin: 0 auto;
     padding: 10px;
-    font-family: "Inter", sans-serif;
-    line-height: 1.4;
-    font-size: 0.875rem; /* This is equivalent to 14px */
+    /* the visitor's own system font: nothing to download */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 1rem;
 }
 
 a {
@@ -33,9 +56,38 @@ a:hover {
     text-decoration: underline;
 }
 
-h1, h2, h3 {
+/* an address is one long word: let it wrap on a very narrow screen */
+a[href^="mailto:"] {
+    overflow-wrap: anywhere;
+}
+
+h1, h2 {
     color: var(--header-color);
     text-align: center;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.content > p,
+.content > ul {
+    text-wrap: pretty;
+}
+
+/* A line that opens to show more: works by click, tap and keyboard */
+.more summary {
+    width: fit-content;
+    padding: 0.25rem 0;
+    color: var(--link-color);
+    cursor: pointer;
+}
+
+.more summary:hover {
+    text-decoration: underline;
+}
+
+.more p {
+    margin: 0.35rem 0 1rem;
+    text-wrap: pretty;
 }
 
 .container {
@@ -43,13 +95,65 @@ h1, h2, h3 {
     flex-direction: row;
     align-items: flex-start;
     gap: 2rem;
-    margin-bottom: 2rem;
 }
 
 .content {
     flex: 1;
     order: 1;
-    margin-top: -10px;
+}
+
+/* The space between sections is --section-gap alone, whatever a section
+   starts or ends with. */
+.content > :first-child {
+    margin-top: 0;
+}
+
+.content > :last-child {
+    margin-bottom: 0;
+}
+
+/* Home: what the place is, beside what you need to know to come */
+#about .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: start;
+    gap: 3rem;
+}
+
+.lead {
+    margin: 0 0 1rem;
+    color: var(--header-color);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.intro p:last-child {
+    margin-bottom: 0;
+}
+
+.visiting {
+    padding-top: 0.4rem;
+}
+
+.visiting dl {
+    margin: 0 0 1.25rem;
+}
+
+.visiting dt {
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+.visiting dd {
+    margin: 0 0 0.6rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.visiting .button {
+    display: inline-block;
 }
 
 /* Members Grid */
@@ -57,78 +161,95 @@ h1, h2, h3 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 2rem;
-    margin-top: 1.5rem;
 }
 
 .member-card {
     text-align: center;
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.02);
+    border-radius: var(--radius);
 }
 
-.member-card h4 {
-    margin: 0 0 0.25rem 0;
+.member-card h3 {
+    margin: 0;
     font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+/* As tall as the links in the other cards, so the rows line up. The links
+   have the padding themselves, to be tall enough to tap. */
+.member-card h3:not(:has(a)),
+.member-card h3 a {
+    padding: 0.3rem 0;
 }
 
 .member-card p {
-    color: #999;
+    padding: 0.2rem 0;
+}
+
+.member-card p {
+    color: var(--muted-color);
     font-size: 0.9rem;
     margin: 0.1rem 0;
 }
 
 
-/* Contact: form on the left, details filling the space beside it */
-.contact-layout {
+/* Contact: email and phone side by side, then the form under them on the
+   same two columns, with the message across both */
+.contact-details,
+.contact-form {
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 2.5rem;
-    align-items: start;
-    margin-top: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
 }
 
 .contact-details {
-    grid-column: 2;
-    grid-row: 1;
+    margin-bottom: 1.75rem;
 }
 
 .contact-detail {
-    margin: 0 0 1rem 0;
+    margin: 0;
 }
 
 .contact-detail span {
     display: block;
-    color: #999;
+    color: var(--muted-color);
     font-size: 0.8rem;
     margin-bottom: 0.1rem;
 }
 
-.contact-note {
-    margin-top: 1.5rem;
-    color: #999;
+/* what to put in a field, between its label and its box */
+.field-hint {
+    margin: 0 0 0.25rem;
+    color: var(--muted-color);
     font-size: 0.85rem;
-    line-height: 1.6;
+    line-height: 1.5;
 }
 
 .contact-form ::placeholder {
-    color: #8c8c8c;
+    color: var(--quiet-color);
 }
 
 /* Contact Form */
-.contact-form {
-    grid-column: 1;
-    grid-row: 1;
+.field {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    margin-top: 1rem;
+}
+
+.contact-form {
+    row-gap: 0.5rem;
+}
+
+.field-wide,
+.contact-form button,
+.form-status {
+    grid-column: 1 / -1;
 }
 
 .contact-form label {
     font-size: 0.85rem;
-    color: #999;
+    color: var(--muted-color);
 }
 
 .contact-form input,
@@ -136,9 +257,9 @@ h1, h2, h3 {
     font-family: inherit;
     font-size: 1rem; /* under 16px, an iPhone zooms the page in on a tapped field */
     color: var(--text-color);
-    background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid #6b6b6b; /* a box to type in has to be seen: 3.5:1 */
-    border-radius: 8px;
+    background-color: var(--bg-color);
+    border: 1px solid var(--field-border); /* a box to type in has to be seen: 3.5:1 */
+    border-radius: var(--radius);
     padding: 0.5rem 0.6rem;
     margin-bottom: 0.75rem;
     width: 100%;
@@ -154,12 +275,12 @@ h1, h2, h3 {
    Before the focus rule, so the field being typed in still shows focus. */
 .contact-form input[aria-invalid="true"],
 .contact-form textarea[aria-invalid="true"] {
-    border-color: #ff9d9d;
+    border-color: var(--error-color);
 }
 
 .contact-form input:focus,
 .contact-form textarea:focus {
-    outline: none;
+    outline: 1px solid var(--link-color); /* with the border, a 2px ring */
     border-color: var(--link-color);
 }
 
@@ -170,32 +291,54 @@ h1, h2, h3 {
 
 /* The site's one button style: the contact form's Send and the Donate links */
 .contact-form button,
-.donate-button {
-    align-self: flex-start;
+.donate-button,
+.button {
+    justify-self: start;
     font-family: inherit;
-    font-size: 0.9rem;
-    line-height: normal;
+    font-size: 1rem;
+    line-height: 1.25;
+    font-weight: 600;
     color: var(--text-color);
-    background-color: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 0.5rem 1.1rem;
+    background-color: transparent;
+    border: 1px solid var(--quiet-color); /* 5.7:1, so it stands out as the thing to press */
+    border-radius: var(--radius);
+    padding: 0.7rem 1.25rem;
     cursor: pointer;
 }
 
 .contact-form button:hover,
 .contact-form button:focus-visible,
 .donate-button:hover,
-.donate-button:focus-visible {
+.donate-button:focus-visible,
+.button:hover,
+.button:focus-visible {
     border-color: var(--link-color);
     color: var(--link-color);
     text-decoration: none;
+}
+
+/* The main thing to press in its part of the page */
+.contact-form button,
+.button-main {
+    color: var(--button-text);
+    background-color: var(--link-color);
+    border-color: var(--link-color);
+}
+
+.contact-form button:hover,
+.contact-form button:focus-visible,
+.button-main:hover,
+.button-main:focus-visible {
+    color: var(--button-text);
+    background-color: var(--button-hover);
+    border-color: var(--button-hover);
 }
 
 /* Send waits for an answer, which can take a minute: look switched off */
 .contact-form button:disabled {
     border-color: var(--border-color);
     color: var(--text-color);
+    background-color: transparent;
     opacity: 0.5;
     cursor: default;
 }
@@ -210,6 +353,7 @@ h1, h2, h3 {
 
 .donate-lead {
     font-style: italic;
+    text-wrap: balance;
     margin: 0 0 0.75rem;
 }
 
@@ -224,7 +368,7 @@ h1, h2, h3 {
 .form-status {
     margin-top: 0.75rem;
     font-size: 0.9rem;
-    color: #999;
+    color: var(--muted-color);
 }
 
 .form-status-ok {
@@ -233,7 +377,7 @@ h1, h2, h3 {
 
 .form-status-error,
 .field-error {
-    color: #ff9d9d;
+    color: var(--error-color);
 }
 
 /* Not a failure, but it needs to be noticed */
@@ -270,7 +414,7 @@ h1, h2, h3 {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .gallery img:first-child {
@@ -288,7 +432,7 @@ h1, h2, h3 {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .photo-wide {
@@ -308,6 +452,11 @@ h1, h2, h3 {
     padding: 0;
     border: 0;
     background-color: rgba(0, 0, 0, 0.94);
+    /* photos look best on black, so in here the colours are for that */
+    color-scheme: dark;
+    --text-color: #e6e6e6;
+    --link-color: #8ec8ff;
+    --border-color: #5c5c5c;
 }
 
 html:has(.viewer[open]) {
@@ -347,7 +496,7 @@ html:has(.viewer[open]) {
     color: var(--text-color);
     background-color: rgba(18, 18, 18, 0.7);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius);
     cursor: pointer;
 }
 
@@ -355,7 +504,6 @@ html:has(.viewer[open]) {
 .viewer button:focus-visible {
     border-color: var(--link-color);
     color: var(--link-color);
-    outline: none;
 }
 
 .viewer-close {
@@ -380,24 +528,30 @@ html:has(.viewer[open]) {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 /* Member cards: names link with a persistent underline so they are
    discoverable, organisations stay muted with hover only */
-.member-card h4 a {
+.member-card h3 a {
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: #555;
+    text-decoration-color: var(--underline-color);
     text-underline-offset: 3px;
 }
 
-.member-card h4 a:hover,
-.member-card h4 a:focus-visible {
+.member-card h3 a:hover,
+.member-card h3 a:focus-visible {
     text-decoration-color: var(--text-color);
 }
 
+/* Inline, as a member can have two. The padding makes it taller to tap
+   without moving anything. */
 .member-card p a {
+    padding: 0.4rem 0;
     color: inherit;
     text-decoration: none;
 }
@@ -408,12 +562,6 @@ html:has(.viewer[open]) {
     text-underline-offset: 3px;
 }
 
-/* Google's and Luma's pages don't say they are dark. In a frame that does,
-   the browser puts white behind them until they load. */
-iframe {
-    color-scheme: light;
-}
-
 /* Map Container */
 .map-container {
     margin-top: 1rem;
@@ -422,33 +570,38 @@ iframe {
 
 /* Section Spacing */
 section {
-    margin-bottom: 3rem;
+    margin-bottom: var(--section-gap);
+}
+
+/* the opening lines and the photos under them read as one */
+#about {
+    margin-bottom: 2.5rem;
 }
 
 h2 {
-    font-size: 1.65em;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
 }
 
+/* a part of the section above it, so clearly smaller than its h2 */
 h3 {
-    margin-bottom: 1rem;
-    font-size: 1.25rem;
-}
-
-h4 {
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-    font-size: 1.2rem;
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.125rem;
     text-align: center;
 }
 
 /* Lists */
-ul {
-    line-height: 1.8;
+li {
+    margin-bottom: 0.35rem;
+}
+
+li:last-child {
+    margin-bottom: 0;
 }
 
 /* Supporters Section */
 .supporters-list {
-    margin-top: 1.5rem;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
@@ -458,8 +611,7 @@ ul {
     margin-bottom: 0;
     padding: 1rem;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.02);
+    border-radius: var(--radius);
 }
 
 /* An odd last card fills its row instead of leaving a gap beside it. */
@@ -467,7 +619,7 @@ ul {
     grid-column: 1 / -1;
 }
 
-.supporter-item h4 {
+.supporter-item h3 {
     margin-top: 0;
     margin-bottom: 0.5rem;
     color: var(--header-color);
@@ -480,43 +632,22 @@ ul {
     line-height: 1.6;
 }
 
-/* Other Spaces Section */
-.space-list {
-    margin-top: 1.5rem;
-}
-
-.space-item {
-    margin-bottom: 2rem;
-    padding: 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.02);
-}
-
-.space-item h4 {
-    margin-top: 0;
-    margin-bottom: 0.5rem;
-    color: var(--header-color);
-    font-size: 1.1rem;
-    text-align: left;
-}
-
-.space-item p {
-    margin: 0.5rem 0;
-    line-height: 1.6;
-}
-
 /* Site title with logo mark */
 .site-title {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    margin: 1.2rem 0 0.6rem;
+    font-size: 1.75rem;
 }
 
+/* the mark alone: the left 22 of logo.svg's 65 units. The rest says SASS. */
 .site-logo {
-    height: 1.6em;
-    width: auto;
+    width: 1.4em;
+    height: 1.4em;
+    object-fit: cover;
+    object-position: left;
     flex-shrink: 0;
 }
 
@@ -532,11 +663,40 @@ ul {
 }
 
 .site-nav a {
-    color: #8c8c8c;
+    color: var(--quiet-color);
     font-size: 1rem;
-    padding-bottom: 0.35rem;
+    padding: 0.6rem 0 0.35rem; /* tall enough to tap */
     border-bottom: 2px solid transparent;
     transition: color 0.15s ease;
+}
+
+/* With room for both, the name on the left and the menu on the right */
+@media (min-width: 820px) {
+    .site-header {
+        display: flex;
+        flex-wrap: wrap; /* for a reader with larger text */
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 1.5rem;
+        margin: 0.75rem 0 2.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .site-title {
+        margin: 0.75rem 0;
+        font-size: 1.375rem;
+    }
+
+    .site-nav {
+        gap: 0 1.5rem;
+        padding: 0;
+        margin: 0;
+        border: 0;
+    }
+
+    .site-nav a {
+        white-space: nowrap;
+    }
 }
 
 .site-nav a:hover {
@@ -550,9 +710,29 @@ ul {
     border-bottom-color: var(--link-color);
 }
 
+/* The same on every page, and quieter than what is above it */
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 2rem;
+    padding: 1rem 0 1.5rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.site-footer a {
+    padding: 0.4rem 0; /* tall enough to tap */
+    color: var(--muted-color);
+}
+
+.site-footer a:hover {
+    color: var(--text-color);
+}
+
 .events-note {
-    color: #999;
-    font-size: 0.85rem;
+    color: var(--muted-color);
+    font-size: 0.9rem;
     text-align: center;
     margin-top: -0.25rem;
 }
@@ -576,31 +756,48 @@ ul {
     width: 100%;
     height: 440px;
     border: 0;
-    border-radius: 8px;
-    background-color: #232323; /* Luma's dark background, while it loads */
+    border-radius: var(--radius);
+    background-color: var(--frame-color);
 }
 
 /* Archive headings sit quieter than the live sections */
-#past-events h3,
-#past-discussions h3 {
-    color: #999;
+#past-events h2,
+#past-discussions h2 {
+    color: var(--muted-color);
 }
 
-/* Past Discussions */
-.discussion-list,
-.work-list {
-    margin-top: 1.5rem;
-}
-
-.discussion-item,
-.work-item {
+/* Home: events beside recent work, or above it on a phone */
+.recent-columns {
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    column-gap: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 3rem;
+}
+
+.recent-columns h3 {
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
 }
 
 .discussion-item {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
+}
+
+.recent-more {
+    margin: 0;
+}
+
+.recent-more a {
+    display: inline-block;
+    padding: 0.35rem 0; /* tall enough to tap */
+}
+
+/* Entries on Events and Recent Work */
+.work-item {
+    display: grid;
+    grid-template-columns: 9rem 1fr; /* "14 September 2026" on one line */
+    column-gap: 1rem;
 }
 
 /* only work entries get the padded, hoverable block */
@@ -612,26 +809,32 @@ ul {
        scrolls sideways */
     padding: 1rem 10px 0.85rem;
     margin: 0 -10px;
-    border-radius: 8px;
+    border-radius: var(--radius);
     transition: background-color 0.15s ease;
 }
 
 .work-item:hover {
-    background-color: rgba(255, 255, 255, 0.045);
+    background-color: var(--hover-color);
 }
 
-.work-item:not(:last-child) {
+/* the line between entries, as wide as the text. A border would curl up at
+   the ends, with the entry's rounded corners. */
+.work-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    bottom: 0;
+    left: 10px;
     border-bottom: 1px solid var(--border-color);
 }
 
 /* everything except the date sits in the right-hand column */
-.discussion-item > :not(.discussion-date),
 .work-item > :not(.work-date) {
     grid-column: 2;
 }
 
 .discussion-item h4,
-.work-item h4 {
+.work-item h3 {
     margin: 0 0 0.15rem 0;
     font-size: 1.1rem;
     font-weight: 600;
@@ -640,15 +843,18 @@ ul {
 }
 
 .discussion-item h4 a,
-.work-item h4 a {
+.work-item h3 a {
+    display: inline-block;
+    padding: 0.4rem 0; /* tall enough to tap; the margin keeps the spacing */
+    margin: -0.4rem 0;
     color: inherit;
     text-decoration: none;
 }
 
 .discussion-item h4 a:hover,
 .discussion-item h4 a:focus-visible,
-.work-item h4 a:hover,
-.work-item h4 a:focus-visible {
+.work-item h3 a:hover,
+.work-item h3 a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -664,15 +870,14 @@ ul {
     grid-column: 1;
     grid-row: 1;
     margin: 0;
-    padding-top: 0.15rem;
-    color: #999;
+    color: var(--muted-color);
     font-size: 0.85rem;
     line-height: 1.4;
 }
 
 .discussion-source,
 .work-source {
-    color: #999;
+    color: var(--muted-color);
     font-size: 0.9rem;
 }
 
@@ -685,7 +890,6 @@ ul {
     margin-top: 0.55rem;
     max-width: 82ch;
     line-height: 1.75;
-    color: #c9c9c9;
 }
 
 /* Optional: a faint preview image revealed on hover, masked away from the text */
@@ -694,7 +898,6 @@ ul {
     position: absolute;
     z-index: -1; /* behind the words, which it would dim */
     inset: 0;
-    background-image: var(--entry-shot);
     background-size: cover;
     background-position: right center;
     opacity: 0;
@@ -704,59 +907,58 @@ ul {
     mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 55%);
 }
 
-.work-item[style*='--entry-shot']:hover::before {
-    /* light screenshots read at a lower opacity than dark ones;
-       override per entry with --entry-shot-opacity */
-    opacity: var(--entry-shot-opacity, 0.28);
-}
-
-/* A touch screen has no hover, so don't download the images there */
-@media (hover: none) {
-    .work-item[style*='--entry-shot']::before {
-        background-image: none;
+/* Named only here, so an image is downloaded when its entry is first
+   hovered, and never on a touch screen, which has no hover. */
+@media (hover: hover) {
+    .work-item[style*='--entry-shot']:hover::before {
+        background-image: var(--entry-shot);
+        /* override per entry with --entry-shot-opacity */
+        opacity: var(--entry-shot-opacity, var(--shot-opacity));
     }
 }
 
-/* Member Organisations */
+/* Member Organisations: underlined like the members' names, so they read
+   as links without a hover */
 .org-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.75rem;
     list-style: none;
     padding: 0;
-    margin: 1.25rem 0 1rem 0;
-    text-align: center;
-    line-height: 2;
+    margin: 0.75rem 0;
 }
 
 .org-list li {
-    display: inline-block;
-    font-size: 0.95rem;
-    white-space: nowrap;
+    margin: 0;
 }
 
 .org-list a {
+    display: inline-block;
+    padding: 0.35rem 0;
     color: inherit;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--underline-color);
+    text-underline-offset: 3px;
 }
 
 .org-list a:hover,
 .org-list a:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.org-list li:not(:last-child)::after {
-    content: "\00b7";
-    color: #555;
-    padding: 0 0.55rem;
+    text-decoration-color: var(--text-color);
 }
 
 .org-footnote {
     text-align: center;
-    color: #999;
-    font-size: 0.85rem;
+    color: var(--muted-color);
+    font-size: 0.9rem;
 }
 
 /* For narrow screens, adjust sizes but maintain layout */
 @media (max-width: 640px) {
+    :root {
+        --section-gap: 3.25rem;
+    }
+
     .container {
         flex-direction: column;
         /* Full width. Centred, a section shrinks to its text: the members'
@@ -769,20 +971,19 @@ ul {
     .content {
         order: 2;
         text-align: left;
-        margin-top: -10px;
     }
 
-    h1 {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem; /* Reduce space below the heading */
-    }
-
-    h2 {
+    .site-title {
         font-size: 1.375rem;
     }
 
+    /* still larger than the names on the cards */
+    h2 {
+        font-size: 1.25rem;
+    }
+
     h3 {
-        font-size: 1rem;
+        font-size: 1.0625rem;
     }
 
     .members-grid {
@@ -794,8 +995,60 @@ ul {
         padding: 0.75rem 0.5rem;
     }
 
+    #about .content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    /* each label on the same line as its answer */
+    .visiting dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .visiting dt,
+    .visiting dd {
+        margin: 0;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1rem;
+    }
+
+    .visiting dd {
+        padding-left: 1.5rem;
+    }
+
+    .lead {
+        font-size: 1.5rem;
+    }
+
+    /* a list with a line between names: seven boxes are a long scroll */
     .supporters-list {
         grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .supporter-item {
+        padding: 0.75rem 0;
+        border-width: 0 0 1px;
+        border-radius: 0;
+    }
+
+    .supporter-item:last-child {
+        border-bottom: 0;
+    }
+
+    .supporter-item h3 {
+        margin-bottom: 0.15rem;
+        font-size: 1rem;
+    }
+
+    .supporter-item p {
+        margin: 0;
+        color: var(--muted-color);
+        font-size: 0.9rem;
+        line-height: 1.5;
     }
 
     .photo-grid {
@@ -806,15 +1059,13 @@ ul {
         grid-template-columns: 1fr 1fr;
     }
 
-    .contact-layout {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-    }
-
     .contact-form,
     .contact-details {
-        grid-column: auto;
-        grid-row: auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact-details {
+        row-gap: 0.75rem;
     }
 
     /* the large photo, and the other two side by side under it */
@@ -842,19 +1093,27 @@ ul {
         font-size: 0.9rem;
     }
 
-    .discussion-item,
+    .recent-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .work-item {
         display: block;
         padding-left: 0;
         padding-right: 0;
         margin-left: 0;
         margin-right: 0;
+        border-radius: 0; /* or it trims the ends of the line below */
+    }
+
+    .work-item:not(:last-child)::after {
+        right: 0;
+        left: 0;
     }
 
     .discussion-date,
     .work-date {
         margin-bottom: 0.2rem;
-        padding-top: 0;
     }
 
     .calendar-embed iframe {

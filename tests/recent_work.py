@@ -38,7 +38,7 @@ def atom(*posts):
 
 
 def entry(when, link, title, source):
-    return (f'<div class="work-item"><p class="work-date">{when}</p><h4><a href="{link}">{title}</a></h4>'
+    return (f'<div class="work-item"><p class="work-date">{when}</p><h3><a href="{link}">{title}</a></h3>'
             f'<p class="work-source">{source}</p></div>')
 
 
@@ -64,7 +64,7 @@ def run(web, entries, members=('Ann Lee', 'Bo Ray', 'Cy Fox', 'Flo Day'), papers
     with tempfile.TemporaryDirectory() as folder:
         tool.ROOT = pathlib.Path(folder)
         (tool.ROOT / 'work.html').write_text(''.join(entries))
-        (tool.ROOT / 'members.html').write_text(''.join(f'<h4><a href="#">{m}</a></h4>' for m in members))
+        (tool.ROOT / 'members.html').write_text(''.join(f'<h3><a href="#">{m}</a></h3>' for m in members))
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = tool.main(today=date(2026, 12, 24))

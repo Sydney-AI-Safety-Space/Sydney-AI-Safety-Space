@@ -6,14 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a static website for the Sydney AI Safety Space, a volunteer-run coworking space. The project consists of:
 - A simple HTML site with minimal dependencies
-- Dark theme CSS styling
+- Light theme CSS styling
 - No build process or compilation steps required
 
 ## Project Structure
 
 - `index.html`, `members.html`, `events.html`, `work.html`, `photos.html` -
-  the five pages (each has its own copy of the menu)
-- `static/css/style.css` - Dark theme stylesheet with CSS variables
+  the five pages in the menu (each has its own copy of it, and of
+  the footer)
+- `code-of-conduct.html` - linked from the footer, not from the menu; it has a
+  copy of both too
+- `static/css/style.css` - Light theme stylesheet with CSS variables
 - `static/photos/` - the photos on `photos.html`; `events.html` uses two of them
 - `tests/contact_form.py` - browser test for the contact form's page script
 - `tests/contact_form_check.py` - offline test for the weekly contact form check
@@ -21,7 +24,7 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
 - `tests/pages.py` - checks that every page fits its screen (nothing scrolls
   sideways, nothing moves as photos load, no wasted downloads on a phone)
 - `tests/photos.py` - checks for the photos (no metadata, no broken or unused
-  file), the menu on every page, and the photo viewer
+  file), the menu and footer on every page, and the photo viewer
 - `tools/recent_work.py` - lists what members have published that `work.html`
   doesn't show yet (README, "Bringing Recent Work up to date"); its offline
   test is `tests/recent_work.py`
@@ -37,14 +40,15 @@ All come from the designer's logo files (flat and shaded, with and
 without "SASS" text). Treat a new file from outside as untrusted: read an
 SVG in full before adding it (no script, event attributes, links or
 embedded images).
-- `logo.svg`: the flat logo with text, unchanged. Its text is black, so it
-  is shown nowhere on this dark site.
-- `logo-mark.png` (header, 94×111): the shaded mark with shadow, from the
-  designer's 2048 px PNG (their shaded SVGs wrap a small raster).
+- `logo.svg`: the flat logo with text, unchanged. The header shows its left
+  end, the mark without the text (`.site-logo` in the stylesheet).
+- `logo-mark.png` (94×111): the shaded mark with shadow, from the
+  designer's 2048 px PNG (their shaded SVGs wrap a small raster). It was in
+  the header until December 2026, while the site was dark; no page uses it.
 - `favicon.ico` (16, 32, 48): the flat mark.
 - `share-image.png` (1200×630, `og:image` and `twitter:image`):
-  `logo.svg` with the text fill changed to `#E0E0E0` (`--text-color`),
-  560 px wide, centred on `#121212` (`--bg-color`).
+  `logo.svg` with the text fill changed to `#E0E0E0`,
+  560 px wide, centred on `#121212`, the site's background until December 2026.
 - `apple-touch-icon.png` (180×180): the flat mark, 116 px tall, centred
   on `#121212`.
 
@@ -114,7 +118,8 @@ and the weekly check can't see it.
   (`{"ready": true}`), and sends nothing.
 - To change the recipient, the server has to change first. Then change the
   old address everywhere in `index.html` (`grep -n`: the `mailto:` links, the
-  visible Email line, the comment and the four status messages).
+  visible Email line, the comment and the four status messages), in every
+  page's footer, and on `events.html`.
 
 **The page**
 - The server's address is in one place, the form's `action` in `index.html`.

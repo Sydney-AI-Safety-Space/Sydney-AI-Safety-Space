@@ -1,10 +1,10 @@
 """Checks for the photos on the site, and for photos.html's viewer.
 
 Files: no photo in static/ holds a location, and those in static/photos/
-hold no metadata at all; every photo the page names exists; the menu is the same on every
-page. Browser: the photos load, nothing runs off the side, and a photo
-opens, steps on and back, and closes. Files are served from this repo and
-every other request is blocked.
+hold no metadata at all; every photo the page names exists; the menu and
+footer are the same on every page. Browser: the photos load, nothing runs
+off the side, and a photo opens, steps on and back, and closes. Files are
+served from this repo and every other request is blocked.
 
 Run from the repo root (the first time, `uv run --with playwright==1.65.3
 playwright install chromium webkit`; WebKit is skipped if it can't run):
@@ -74,6 +74,9 @@ def check_files():
     menus = {p.name: re.sub(' aria-current="page"', '', re.search(r'<nav.*?</nav>', p.read_text(), re.S)[0])
              for p in ROOT.glob('*.html')}
     case(f'same menu on {len(menus)} pages', len(set(menus.values())) == 1, menus)
+    footers = {p.name: re.findall(r'<footer.*?</footer>', p.read_text(), re.S) for p in ROOT.glob('*.html')}
+    case(f'same footer on {len(footers)} pages',
+         all(len(f) == 1 for f in footers.values()) and len({f[0] for f in footers.values()}) == 1, footers)
 
 
 def serve(route):

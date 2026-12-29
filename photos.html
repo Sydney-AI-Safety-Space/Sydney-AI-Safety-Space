@@ -21,19 +21,21 @@
     <meta name="twitter:image:alt" content="Sydney AI Safety Space Logo">
 </head>
 <body>
-    <h2 class="site-title"><img src="static/logo-mark.png" alt="" class="site-logo">Sydney AI Safety Space</h2>
+    <header class="site-header">
+        <h1 class="site-title"><img src="static/logo.svg" width="22" height="22" alt="" class="site-logo">Sydney AI Safety Space</h1>
+        <nav class="site-nav" aria-label="Main">
+            <a href="index.html">Home</a>
+            <a href="members.html">Members</a>
+            <a href="events.html">Events</a>
+            <a href="work.html">Recent Work</a>
+            <a href="photos.html" aria-current="page">Photos</a>
+        </nav>
+    </header>
 
-    <nav class="site-nav">
-        <a href="index.html">Home</a>
-        <a href="members.html">Members</a>
-        <a href="events.html">Events</a>
-        <a href="work.html">Recent Work</a>
-        <a href="photos.html" aria-current="page">Photos</a>
-    </nav>
-
+    <main>
     <section id="photos" class="container">
         <div class="content">
-            <h3>Photos</h3>
+            <h2>Photos</h2>
             <div class="photo-grid">
                 <a href="static/photos/talk-ai-regulation.jpg" class="photo-wide"><img src="static/photos/talk-ai-regulation.jpg" alt="A talk on AI regulation at the Sydney AI Safety Space"></a>
                 <a href="static/photos/workshop.jpg"><img src="static/photos/workshop-small.jpg" alt="A workshop, with people on the sofa, chairs and rug"></a>
@@ -56,6 +58,13 @@
             </div>
         </div>
     </section>
+    </main>
+
+    <footer class="site-footer">
+        <a href="mailto:contact@sydneyaisafetyspace.org">contact@sydneyaisafetyspace.org</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=3+Little+Queen+St,+Chippendale+NSW+2008">3 Little Queen St, Chippendale</a>
+        <a href="code-of-conduct.html">Code of conduct</a>
+    </footer>
 
     <!-- A photo opens here at full size. The strip scrolls sideways, so a
          swipe works with no code; without JavaScript each photo is a plain

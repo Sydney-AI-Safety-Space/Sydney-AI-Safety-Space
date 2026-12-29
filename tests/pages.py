@@ -51,7 +51,13 @@ def check_widths(browser, name):
     for width in WIDTHS:
         page.set_viewport_size({'width': width, 'height': 800})
         # How far it really scrolls: hidden scrollbars skew scrollWidth.
-        moved = page.evaluate('() => { scrollTo(999, 0); const x = scrollX; scrollTo(0, 0); return x; }')
+        # At once: the pages glide by default, and would not have moved yet.
+        moved = page.evaluate('''() => {
+            scrollTo({left: 999, behavior: 'instant'});
+            const x = scrollX;
+            scrollTo({left: 0, behavior: 'instant'});
+            return x;
+        }''')
         if moved:
             sideways[width] = moved
     case('nothing scrolls sideways', not sideways, sideways)
