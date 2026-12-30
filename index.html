@@ -101,10 +101,9 @@
     <section id="recent" class="container">
         <div class="content">
             <h2>Recent Activity</h2>
-            <!-- One event from events.html, with a photo of it from
-                 photos.html, and the three under Latest from Our Members on
-                 work.html, copied by hand. Change them when those pages
-                 change: README, "The home page's recent activity". -->
+            <!-- The script below fills this in from events.html and work.html,
+                 so there is nothing to change here. What is written here shows
+                 without JavaScript, or if those pages don't load. -->
             <div class="recent-columns">
                 <div>
                     <h3>Events</h3>
@@ -136,6 +135,73 @@
                     <p class="recent-more"><a href="work.html">See all recent work</a></p>
                 </div>
             </div>
+            <script>
+            // Show the event that leads Past Events on events.html, and the
+            // pieces under Latest from Our Members on work.html. If a page
+            // doesn't load, or isn't as expected, that column stays as it is.
+            (function () {
+                var columns = document.querySelectorAll('#recent .recent-columns > div');
+
+                function line(tag, className, content) {
+                    var element = document.createElement(tag);
+                    if (className) element.className = className;
+                    element.append(content);
+                    return element;
+                }
+
+                function item(photo, date, link, source) {
+                    var element = line('div', 'discussion-item', '');
+                    if (photo) element.append(document.importNode(photo));
+                    element.append(line('p', 'discussion-date', date), line('h4', '', link),
+                        line('p', 'discussion-source', source));
+                    return element;
+                }
+
+                function text(element) {
+                    return element.textContent.replace(/\s+/g, ' ').trim();
+                }
+
+                function event(page) {
+                    var from = page.querySelector('#past-events .discussion-item');
+                    return [item(from.querySelector('img'), text(from.querySelector('.discussion-date')),
+                        document.importNode(from.querySelector('h3 a'), true), text(from.querySelector('.discussion-source')))];
+                }
+
+                function work(page) {
+                    return Array.from(page.querySelectorAll('.latest .work-item')).slice(0, 3).map(function (from) {
+                        var date = text(from.querySelector('.work-date'));
+                        var link = line('a', '', text(from.querySelector('h4')));
+                        link.href = from.querySelector('.entry-link a').href;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        link.append(line('span', 'visually-hidden', ' (opens in a new tab)'));
+                        return item(null, date, link,
+                            text(from.querySelector('.work-source')).slice(date.length).replace(/^ · /, ''));
+                    });
+                }
+
+                // What a visitor would notice: the words, links and photo.
+                function gist(items) {
+                    return items.map(function (element) {
+                        return Array.from(element.children, text).concat(
+                            Array.from(element.querySelectorAll('a, img'), function (e) { return e.href || e.src; })).join('|');
+                    }).join('|');
+                }
+
+                async function fill(column, address, read) {
+                    var answer = await fetch(address);
+                    if (!answer.ok) return;
+                    var items = read(new DOMParser().parseFromString(await answer.text(), 'text/html'));
+                    var old = Array.from(column.querySelectorAll('.discussion-item'));
+                    if (!items.length || gist(items) === gist(old)) return;
+                    old[0].before(...items);
+                    old.forEach(function (element) { element.remove(); });
+                }
+
+                fill(columns[0], 'events.html', event).catch(function () {});
+                fill(columns[1], 'work.html', work).catch(function () {});
+            })();
+            </script>
         </div>
     </section>
 

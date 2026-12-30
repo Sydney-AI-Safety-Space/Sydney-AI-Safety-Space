@@ -146,11 +146,15 @@ Google Fonts once there is a headline to show. To check the page:
 
 ## The home page's recent activity
 
-"Recent Activity" on `index.html` shows one recent event from `events.html`,
-with a photo of that event from `photos.html`, beside the three pieces
-under Latest from Our Members on `work.html`, copied by hand. When you add
-something newer to either page, change it here too: the date, title, link and
-the line under it.
+"Recent Activity" on `index.html` fills itself in when the page opens, so
+there is nothing to change there. It shows:
+- the event that leads Past Events on `events.html` (the one with a photo)
+- the three pieces under Latest from Our Members on `work.html`
+
+The entries written in `index.html` show only without JavaScript, or if those
+pages don't load. They can be older than the rest; bring them up to date
+whenever you are editing that page anyway. To check the script:
+`uv run --with playwright==1.65.3 python tests/recent_activity.py`
 
 ## Adding a preview image to a Recent Work entry
 

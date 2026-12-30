@@ -31,6 +31,8 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
   test is `tests/recent_work.py`
 - `tests/ai_news.py` - browser test for the newest headline that `work.html`
   adds to Integuide AI News
+- `tests/recent_activity.py` - browser test for the home page's Recent Activity,
+  which its script fills in from `events.html` and `work.html`
 - `tools/entry_shot.py` - makes the preview image for a Recent Work entry
 - `static/favicon.ico` - Site favicon
 - `static/logo-mark.png`, `static/share-image.png`,
