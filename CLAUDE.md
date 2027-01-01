@@ -203,6 +203,14 @@ never seen to arrive. To go back to it, revert the pull request that added
 `tests/form_server.py`: FormSubmit still has the `contact@` address activated
 for this site.
 
+## The anonymous form
+The link under "Raising a Concern" on `code-of-conduct.html` is a Google Form in
+Hunter's SASS account, with Vanessa as an editor. Keep **Collect email
+addresses** on "Do not collect", **Limit to 1 response** off, responders on
+"Anyone with the link", **View results summary** off, and no file upload
+question: any other setting makes people sign in, shows who wrote, or shows
+everybody's answers. Nothing anyone sends belongs in this repository.
+
 ## Deployment Notes
 The site is served by GitHub Pages from `main` at https://sydneyaisafetyspace.org
 (the `CNAME` file). `www.sydneyaisafetyspace.org` redirects there, path
