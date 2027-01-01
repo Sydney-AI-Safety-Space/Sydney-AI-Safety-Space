@@ -113,16 +113,17 @@ def check_browser(browser, label, device, shots):
         links.nth(i).scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('.photo-grid img'))"
                            ".every(i => i.complete && i.naturalWidth)")
+    # Whether the menu fits depends on the font, and a test machine's own can be
+    # much wider than a phone's. Arial is close, and Liberation Sans is as wide.
+    page.add_style_tag(content="body { font-family: Arial, 'Liberation Sans' !important; }")
     for width in WIDTHS:
         page.set_viewport_size({'width': width, 'height': 800})
         page.evaluate('scrollTo(0, 0)')
         wide = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
         rows = page.evaluate("new Set(Array.from(document.querySelectorAll('.site-nav a'))"
                              ".map(a => a.offsetTop)).size")
-        # At 360px the menu fits in a phone's own fonts, but not in every font
-        # a test machine may have, so only its overflow is checked there.
         case(f'{width}px: nothing runs off the side, menu on one line',
-             wide <= 0 and (rows == 1 or width < 375), (wide, rows))
+             wide <= 0 and rows == 1, (wide, rows))
         if shots:
             page.screenshot(path=shots / f'{label}-{width}.png', full_page=True)
 

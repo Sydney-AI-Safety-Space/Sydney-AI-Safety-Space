@@ -91,13 +91,14 @@ BY_HAND = {
     'https://faultlineai.com/blog/': 'Kevin Hou',
     'https://generality.org/blog': 'Tania Sadhani',
     'https://harmonyintelligence.com/blog': 'Soroush Pour, Chris Mathwin',
-    'https://www.goodancestors.org.au/our-work': 'Luke Freeman',
+    'https://www.goodancestors.org.au/our-work/ai-safety': 'Luke Freeman',
     'https://law-ai.org/team/janna-tay/': 'Janna Tay',
 }
 
 # Links looked at and left off the page, so they aren't listed again.
 LEFT_OFF = {
     'https://law-ai.org/fraudbench/',  # names Janna Tay only in its further reading
+    'https://law-ai.org/ai-criminals/',  # so does this one
     'https://www.gigascale-labs.org/posts/2026/09/largeagentsystems-org/',  # the page links to the site itself
     'https://www.gigascale-labs.org/posts/2026/10/paperclips/',  # a student society
     'https://www.gigascale-labs.org/posts/2026/12/sapere-aude/',  # other people's project
