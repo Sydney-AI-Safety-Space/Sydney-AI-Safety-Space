@@ -4,7 +4,7 @@ embed of our calendar (an iframe), not rows written here.
 By default nothing leaves this machine: the page's own files are served
 from the repo and every other request is blocked, which is also what a
 visitor sees when Luma is slow or blocked. It checks that:
-- Upcoming Events holds one frame, showing EMBED (our calendar, dark,
+- Upcoming Events holds one frame, showing EMBED (our calendar, light,
   compact list) in a sandbox that keeps it from navigating this page, and
   no hand-written event rows are left over;
 - the link to the calendar on Luma sits above the frame and shows with
@@ -48,7 +48,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'http://site.test'
 CALENDAR_ID = 'cal-D8aO8zk0eilCwAc'
 LUMA_CALENDAR = 'https://luma.com/sydney-ai-safety-space'
-EMBED = f'https://luma.com/embed/calendar/{CALENDAR_ID}/events?lt=dark&compact=true'
+EMBED = f'https://luma.com/embed/calendar/{CALENDAR_ID}/events?lt=light&compact=true'
 # What the embed itself loads; with --luma these are let through.
 LUMA_HOSTS = ('luma.com', 'lu.ma', 'lumacdn.com', 'fonts.googleapis.com', 'fonts.gstatic.com')
 # A fixed locale and zone, so results don't depend on this machine; Luma
@@ -118,7 +118,7 @@ def check_offline(browser, case):
         if javascript:
             frames = page.eval_on_selector_all('#upcoming iframe',
                                                'els => els.map(e => e.getAttribute("src"))')
-            case('Upcoming Events holds one frame, showing our calendar (dark, compact)',
+            case('Upcoming Events holds one frame, showing our calendar (light, compact)',
                  len(frames) == 1 and same_embed(frames[0]))
             sandbox = page.get_attribute('#upcoming iframe', 'sandbox')
             case('the frame is sandboxed, so Luma can never navigate this page',

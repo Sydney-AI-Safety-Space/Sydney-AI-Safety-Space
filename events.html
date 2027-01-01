@@ -21,40 +21,47 @@
     <meta name="twitter:image:alt" content="Sydney AI Safety Space Logo">
 </head>
 <body>
-    <h2 class="site-title"><img src="static/logo-mark.png" alt="" class="site-logo">Sydney AI Safety Space</h2>
+    <header class="site-header">
+        <h1 class="site-title"><img src="static/logo-mark.png" width="94" height="111" alt="" class="site-logo">Sydney AI Safety Space</h1>
+        <nav class="site-nav" aria-label="Main">
+            <a href="index.html">Home</a>
+            <a href="members.html">Members</a>
+            <a href="events.html" aria-current="page">Events</a>
+            <a href="work.html">Recent Work</a>
+            <a href="photos.html">Photos</a>
+        </nav>
+    </header>
 
-    <nav class="site-nav">
-        <a href="index.html">Home</a>
-        <a href="members.html">Members</a>
-        <a href="events.html" aria-current="page">Events</a>
-        <a href="work.html">Recent Work</a>
-        <a href="photos.html">Photos</a>
-    </nav>
-
-    <section id="event-photos" class="container">
+    <main>
+    <!-- On a phone, Upcoming Events comes before Host an Event (style.css) -->
+    <div class="events-top">
+    <section id="join" class="container">
         <div class="content">
-            <div class="photo-grid">
-                <img src="static/photos/workshop-small.jpg" alt="A workshop, with people on the sofa, chairs and rug">
-                <img src="static/photos/intro-talk-small.jpg" alt="A talk to a group sitting around the rug">
+            <div id="lunches">
+                <!-- The day and time are on index.html too: change both. -->
+                <h2>Monday Lunches</h2>
+                <p>Bring your own food for a group lunch here at Broad Church every Monday at 12:30pm &ndash; great chance to meet everyone! Microwaves, utensils, and hot water available.</p>
+                <p>We usually have lunch together while coworking, with informal discussions about AI safety.</p>
             </div>
+            <img class="recent-photo" src="static/events-kitchen.jpg" width="900" height="675" alt="The kitchen and dining area at Broad Church">
         </div>
     </section>
 
-    <section id="lunches" class="container">
+    <section id="host" class="container">
         <div class="content">
-            <!-- The day and time are on index.html too: change both. -->
-            <h3>Monday Meals</h3>
-            <p>Bring your own food for a group lunch here at Broad Church every Monday at 12:30pm - great chance to meet everyone! Microwaves, utensils, and hot water available.</p>
-            <p>We usually have lunch together while coworking, with informal discussions about AI safety.</p>
+            <h2>Host an Event or Program</h2>
+            <p>Want to run something with us? It should be about AI safety, a partnership with the Sydney AI Safety Space (SASS), or related to one of our programs. Email <a href="mailto:contact@sydneyaisafetyspace.org">contact@sydneyaisafetyspace.org</a> and tell us what you have in mind. Our <a href="code-of-conduct.html">code of conduct</a> applies at every SASS event.</p>
+            <p>For any other kind of event in the building, please see <a href="https://broad.church/">Broad Church</a>.</p>
+            <img class="recent-photo" src="static/photos/workshop-small.jpg" width="800" height="600" alt="A workshop, with people on the sofa, chairs and rug">
         </div>
     </section>
 
     <section id="upcoming" class="container">
         <div class="content">
-            <h3>Upcoming Events</h3>
-            <p class="events-note">Times are in your device's time zone. <a href="https://luma.com/sydney-ai-safety-space" target="_blank" rel="noopener noreferrer">See or follow our calendar on Luma</a></p>
+            <h2>Upcoming Events</h2>
+            <p class="events-note">Times are in your device's time zone. <a href="https://luma.com/sydney-ai-safety-space">See or follow our calendar on Luma</a></p>
             <!-- Luma's own feed of our calendar's upcoming events, so this
-                 list stays current by itself: lt=dark matches the site,
+                 list stays current by itself: lt=light matches the site,
                  compact is Luma's list layout. The frame can't size itself,
                  so its height is set in style.css (.calendar-embed); see
                  README. The link above it is the way in if Luma is slow or
@@ -62,82 +69,90 @@
                  tab, but never navigate this page. -->
             <div class="calendar-embed">
                 <iframe
-                    src="https://luma.com/embed/calendar/cal-D8aO8zk0eilCwAc/events?lt=dark&amp;compact=true"
+                    src="https://luma.com/embed/calendar/cal-D8aO8zk0eilCwAc/events?lt=light&amp;compact=true"
                     title="Upcoming events on our Luma calendar"
                     sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
             </div>
         </div>
     </section>
+    </div>
 
     <section id="past-events" class="container">
         <div class="content">
-            <h3>Past Events</h3>
-            <div class="discussion-list">
-                <div class="work-item">
-                    <p class="work-date">8th&ndash;11th Dec 2026</p>
-                    <h4><a href="https://huangvanessa.substack.com/p/events-maxxing-with-sass" target="_blank" rel="noopener noreferrer">AI Safety Events During NeurIPS in Sydney</a></h4>
-                    <p class="work-source">recap by Vanessa Huang</p>
-                    <p class="entry-desc">How six of the events below went: the compute verification, interpretability and founders meetups, the governance roundtable, and the two networking nights.</p>
+            <h2>Past Events</h2>
+            <!-- One event with its photo, four other recent ones, and under
+                 those the rest by month, behind the link (README) -->
+            <div class="recent-columns">
+                <div>
+                    <div class="discussion-item">
+                        <img class="recent-photo" src="static/photos/talk-ai-regulation-small.jpg" width="800" height="602" loading="lazy" alt="A talk on AI regulation at the Sydney AI Safety Space">
+                        <p class="discussion-date">11 December 2026</p>
+                        <h3><a href="https://luma.com/2g9mbrbb">The State of Play on AI Regulation</a></h3>
+                        <p class="discussion-source">Talk by Devon Whittle, Global Shield Australia</p>
+                    </div>
                 </div>
-                <div class="work-item">
-                    <p class="work-date">11th Dec 2026</p>
-                    <h4><a href="https://luma.com/4443lvnw" target="_blank" rel="noopener noreferrer">Alignment After Hours: AI Safety Networking #2</a></h4>
-                    <p class="entry-desc">A social mixer at the space, with food and drinks.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">11th Dec 2026</p>
-                    <h4><a href="https://luma.com/2g9mbrbb" target="_blank" rel="noopener noreferrer">The State of Play on AI Regulation</a></h4>
-                    <p class="work-source">talk by Devon Whittle, Global Shield Australia</p>
-                    <p class="entry-desc">How governments, including Australia&rsquo;s, are thinking about AI regulation, and what is on the horizon for 2027.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">10th Dec 2026</p>
-                    <h4><a href="https://luma.com/qw32xqfa" target="_blank" rel="noopener noreferrer">AI Safety Networking Night</a></h4>
-                    <p class="work-source">at Vogue Cafe</p>
-                    <p class="entry-desc">Food and drinks with the local and international AI safety community.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">10th Dec 2026</p>
-                    <h4><a href="https://luma.com/6xodvkx2" target="_blank" rel="noopener noreferrer">Frontier AI: Geopolitics &amp; International Coordination</a></h4>
-                    <p class="entry-desc">An invite-only roundtable on frontier AI governance, including US&ndash;China relations and Australia&rsquo;s role.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">10th Dec 2026</p>
-                    <h4><a href="https://luma.com/rp8yp5rz" target="_blank" rel="noopener noreferrer">Safety for Swarms &amp; Multi-Agent Systems</a></h4>
-                    <p class="entry-desc">A meetup for people working on multi-agent evaluations, monitoring, control and incident reporting.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">9th Dec 2026</p>
-                    <h4><a href="https://luma.com/lj8rl449" target="_blank" rel="noopener noreferrer">Founders in AI Safety: Caf&eacute; Discussion</a></h4>
-                    <p class="entry-desc">An afternoon for people looking to start an AI safety organisation, to share ideas and meet potential co-founders.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">9th Dec 2026</p>
-                    <h4><a href="https://luma.com/85qd18ki" target="_blank" rel="noopener noreferrer">Interpretability Under Short Timelines: Caf&eacute; Meetup</a></h4>
-                    <p class="entry-desc">An informal discussion for technical safety people.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">8th Dec 2026</p>
-                    <h4><a href="https://luma.com/7m9ra89t" target="_blank" rel="noopener noreferrer">Compute Verification: Caf&eacute; &amp; Coworking Meetup</a></h4>
-                    <p class="entry-desc">An informal meetup for people working on, or interested in, compute verification, to exchange ideas and workshop things.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">7th Dec 2026</p>
-                    <h4><a href="https://luma.com/ti1pq6z3" target="_blank" rel="noopener noreferrer">AI Security &amp; Safety: Casual Park Meetup</a></h4>
-                    <p class="work-source">outside Vogue Cafe</p>
-                    <p class="entry-desc">A coffee meetup for people working on AI security and safety, to share what they&rsquo;re working on.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">17th Sep 2026</p>
-                    <h4><a href="https://luma.com/tk79mhe1" target="_blank" rel="noopener noreferrer">Sydney AI Safety and Governance Monthly Meetup</a></h4>
-                    <p class="work-source">at The Chippo Hotel</p>
-                    <p class="entry-desc">The meeting place for safety and governance people in Sydney: a relaxed pub session to catch up with others working on similar problems.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../event-watch-party.jpg')">
-                    <p class="work-date">10th Sep 2026</p>
-                    <h4><a href="https://luma.com/2af5nsjg" target="_blank" rel="noopener noreferrer">Sydney Watch Party: Shaping Australia's AI Future</a></h4>
-                    <p class="work-source">with AI Safety ANZ</p>
-                    <p class="entry-desc">We hosted a watch party for AI Safety ANZ's panel of experts on Parliament's Joint Select Committee on Artificial Intelligence, with food provided.</p>
+                <div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">8&ndash;11 December 2026</p>
+                        <h3><a href="https://huangvanessa.substack.com/p/events-maxxing-with-sass">AI Safety Events During NeurIPS in Sydney</a></h3>
+                        <p class="discussion-source">Recap by Vanessa Huang of six events from the week</p>
+                    </div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">11 December 2026</p>
+                        <h3><a href="https://luma.com/4443lvnw">Alignment After Hours: AI Safety Networking #2</a></h3>
+                        <p class="discussion-source">A social mixer at the space, with food and drinks</p>
+                    </div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">10 December 2026</p>
+                        <h3><a href="https://luma.com/qw32xqfa">AI Safety Networking Night</a></h3>
+                        <p class="discussion-source">Food and drinks at Vogue Cafe</p>
+                    </div>
+                    <div class="discussion-item">
+                        <p class="discussion-date">10 December 2026</p>
+                        <h3><a href="https://luma.com/6xodvkx2">Frontier AI: Geopolitics &amp; International Coordination</a></h3>
+                        <p class="discussion-source">An invite-only roundtable on frontier AI governance</p>
+                    </div>
+                    <details class="more-events">
+                        <summary>See more past events</summary>
+                        <div class="entry-group">
+                            <h3>December 2026</h3>
+                            <div>
+                                <div class="work-item">
+                                    <h4><a href="https://luma.com/rp8yp5rz">Safety for Swarms &amp; Multi-Agent Systems</a></h4>
+                                    <p class="work-source">10 December &middot; A meetup on multi-agent evaluations, monitoring and control</p>
+                                </div>
+                                <div class="work-item">
+                                    <h4><a href="https://luma.com/lj8rl449">Founders in AI Safety: Caf&eacute; Discussion</a></h4>
+                                    <p class="work-source">9 December &middot; For people looking to start an AI safety organisation</p>
+                                </div>
+                                <div class="work-item">
+                                    <h4><a href="https://luma.com/85qd18ki">Interpretability Under Short Timelines: Caf&eacute; Meetup</a></h4>
+                                    <p class="work-source">9 December &middot; An informal discussion for technical safety people</p>
+                                </div>
+                                <div class="work-item">
+                                    <h4><a href="https://luma.com/7m9ra89t">Compute Verification: Caf&eacute; &amp; Coworking Meetup</a></h4>
+                                    <p class="work-source">8 December &middot; An informal meetup to exchange ideas and workshop things</p>
+                                </div>
+                                <div class="work-item">
+                                    <h4><a href="https://luma.com/ti1pq6z3">AI Security &amp; Safety: Casual Park Meetup</a></h4>
+                                    <p class="work-source">7 December &middot; A coffee meetup outside Vogue Cafe</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="entry-group">
+                            <h3>September 2026</h3>
+                            <div>
+                                <div class="work-item">
+                                    <h4><a href="https://luma.com/tk79mhe1">Sydney AI Safety and Governance Monthly Meetup</a></h4>
+                                    <p class="work-source">17 September &middot; A relaxed pub session at The Chippo Hotel</p>
+                                </div>
+                                <div class="work-item" style="--entry-shot: url('../event-watch-party.jpg')">
+                                    <h4><a href="https://luma.com/2af5nsjg">Sydney Watch Party: Shaping Australia's AI Future</a></h4>
+                                    <p class="work-source">10 September &middot; A watch party for AI Safety ANZ&rsquo;s expert panel, with food provided</p>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </div>
         </div>
@@ -145,32 +160,46 @@
 
     <section id="past-discussions" class="container">
         <div class="content">
-            <h3>Past Discussions</h3>
-            <div class="discussion-list">
-                <div class="discussion-item">
-                    <p class="discussion-date">11th Sep 2026</p>
-                    <h4><a href="https://www.lesswrong.com/posts/x4vrnMG85oBvGvDde/safety-s-second-way" target="_blank" rel="noopener noreferrer">Safety&rsquo;s Second Way</a></h4>
-                    <p class="entry-desc">A discussion of multi-agent and large agent systems, taking Stephen&rsquo;s post as the starting point.</p>
+            <h2>Past Discussions</h2>
+            <div class="entry-group">
+                <h3>September 2026</h3>
+                <div>
+                    <div class="work-item">
+                        <h4>Safety&rsquo;s Second Way</h4>
+                        <p class="work-source">11 September &middot; A discussion of multi-agent and large agent systems, taking Stephen&rsquo;s post as the starting point.</p>
+                        <p class="entry-link"><a href="https://www.lesswrong.com/posts/x4vrnMG85oBvGvDde/safety-s-second-way" target="_blank" rel="noopener">Read the article<span class="visually-hidden">: Safety&rsquo;s Second Way (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                    </div>
+                    <div class="work-item">
+                        <h4>The OpenAI / Hugging Face hacking incident</h4>
+                        <p class="work-source">4 September &middot; We found the improvised message board the agents used to coordinate the most interesting part, and wondered why none of them told OpenAI what was happening.</p>
+                        <p class="entry-link"><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" target="_blank" rel="noopener">Read the article<span class="visually-hidden">: The OpenAI / Hugging Face hacking incident (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                    </div>
                 </div>
-                <div class="discussion-item">
-                    <p class="discussion-date">4th Sep 2026</p>
-                    <h4><a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" target="_blank" rel="noopener noreferrer">The OpenAI / Hugging Face hacking incident</a></h4>
-                    <p class="entry-desc">We found the improvised message board the agents used to coordinate the most interesting part, and wondered why none of them told OpenAI what was happening.</p>
-                </div>
-                <div class="discussion-item">
-                    <p class="discussion-date">28th Aug 2026</p>
-                    <h4><a href="https://borretti.me/article/no-one-escapes-the-permanent-underclass" target="_blank" rel="noopener noreferrer">No-One Escapes the Permanent Underclass</a></h4>
-                    <p class="discussion-source">with Fernando Borretti</p>
-                    <p class="entry-desc">Fernando's article recently received attention on Twitter, so we organised a discussion with him.</p>
-                </div>
-                <div class="discussion-item">
-                    <p class="discussion-date">21st Aug 2026</p>
-                    <h4><a href="https://www.lesswrong.com/posts/9RL9MuGZjzm4q3gKG/what-just-happened-a-retrospective-of-ai-alignment" target="_blank" rel="noopener noreferrer">What just happened? A retrospective of AI alignment</a></h4>
-                    <p class="entry-desc">Richard Ngo, a well-known AI alignment researcher, wrote about mistakes he believes that the AI safety community has made in the past. The discussion inspired a post by one of our members: <a href="https://www.lesswrong.com/posts/x4vrnMG85oBvGvDde/safety-s-second-way" target="_blank" rel="noopener noreferrer">Safety's Second Way</a>.</p>
+            </div>
+            <div class="entry-group">
+                <h3>August 2026</h3>
+                <div>
+                    <div class="work-item">
+                        <h4>No-One Escapes the Permanent Underclass</h4>
+                        <p class="work-source">28 August &middot; With Fernando Borretti, whose article had recently received attention on Twitter</p>
+                        <p class="entry-link"><a href="https://borretti.me/article/no-one-escapes-the-permanent-underclass" target="_blank" rel="noopener">Read the article<span class="visually-hidden">: No-One Escapes the Permanent Underclass (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                    </div>
+                    <div class="work-item">
+                        <h4>What just happened? A retrospective of AI alignment</h4>
+                        <p class="work-source">21 August &middot; Richard Ngo, a well-known AI alignment researcher, wrote about mistakes he believes that the AI safety community has made in the past. The discussion inspired a post by one of our members: <a href="https://www.lesswrong.com/posts/x4vrnMG85oBvGvDde/safety-s-second-way" target="_blank" rel="noopener">Safety's Second Way<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+                        <p class="entry-link"><a href="https://www.lesswrong.com/posts/9RL9MuGZjzm4q3gKG/what-just-happened-a-retrospective-of-ai-alignment" target="_blank" rel="noopener">Read the article<span class="visually-hidden">: What just happened? A retrospective of AI alignment (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
+    </main>
+
+    <footer class="site-footer">
+        <a href="mailto:contact@sydneyaisafetyspace.org">contact@sydneyaisafetyspace.org</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=3+Little+Queen+St,+Chippendale+NSW+2008">3 Little Queen St, Chippendale</a>
+        <a href="code-of-conduct.html">Code of conduct</a>
+    </footer>
 
 </body>
 </html>

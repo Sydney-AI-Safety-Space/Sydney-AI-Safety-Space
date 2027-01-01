@@ -1,10 +1,10 @@
 """Checks for the photos on the site, and for photos.html's viewer.
 
 Files: no photo in static/ holds a location, and those in static/photos/
-hold no metadata at all; every photo the page names exists; the menu is the same on every
-page. Browser: the photos load, nothing runs off the side, and a photo
-opens, steps on and back, and closes. Files are served from this repo and
-every other request is blocked.
+hold no metadata at all; every photo the page names exists; the menu and
+footer are the same on every page. Browser: the photos load, nothing runs
+off the side, and a photo opens, steps on and back, and closes. Files are
+served from this repo and every other request is blocked.
 
 Run from the repo root (the first time, `uv run --with playwright==1.65.3
 playwright install chromium webkit`; WebKit is skipped if it can't run):
@@ -74,6 +74,9 @@ def check_files():
     menus = {p.name: re.sub(' aria-current="page"', '', re.search(r'<nav.*?</nav>', p.read_text(), re.S)[0])
              for p in ROOT.glob('*.html')}
     case(f'same menu on {len(menus)} pages', len(set(menus.values())) == 1, menus)
+    footers = {p.name: re.findall(r'<footer.*?</footer>', p.read_text(), re.S) for p in ROOT.glob('*.html')}
+    case(f'same footer on {len(footers)} pages',
+         all(len(f) == 1 for f in footers.values()) and len({f[0] for f in footers.values()}) == 1, footers)
 
 
 def serve(route):
@@ -110,16 +113,17 @@ def check_browser(browser, label, device, shots):
         links.nth(i).scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('.photo-grid img'))"
                            ".every(i => i.complete && i.naturalWidth)")
+    # Whether the menu fits depends on the font, and a test machine's own can be
+    # much wider than a phone's. Arial is close, and Liberation Sans is as wide.
+    page.add_style_tag(content="body { font-family: Arial, 'Liberation Sans' !important; }")
     for width in WIDTHS:
         page.set_viewport_size({'width': width, 'height': 800})
         page.evaluate('scrollTo(0, 0)')
         wide = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
         rows = page.evaluate("new Set(Array.from(document.querySelectorAll('.site-nav a'))"
                              ".map(a => a.offsetTop)).size")
-        # At 360px the menu fits in a phone's own fonts, but not in every font
-        # a test machine may have, so only its overflow is checked there.
         case(f'{width}px: nothing runs off the side, menu on one line',
-             wide <= 0 and (rows == 1 or width < 375), (wide, rows))
+             wide <= 0 and rows == 1, (wide, rows))
         if shots:
             page.screenshot(path=shots / f'{label}-{width}.png', full_page=True)
 

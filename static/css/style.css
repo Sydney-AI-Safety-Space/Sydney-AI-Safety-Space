@@ -1,16 +1,42 @@
 :root {
-    color-scheme: dark; /* or the scrollbar is a light strip beside the page */
-    --bg-color: #121212;
-    --text-color: #e0e0e0;
-    --link-color: #a1cdff;
-    --header-color: #e0e0e0;
-    --border-color: #333333;
+    /* white, black and blue, as in the logo */
+    color-scheme: light;
+    --bg-color: #ffffff;
+    --text-color: #1f2224;
+    --logo-blue: #009dff; /* the logo's own: buttons, lines and arrows. Only
+                             2.9:1 on white, so not for words */
+    --link-color: #0062ab; /* the same hue, dark enough to read: 6.3:1 */
+    --button-text: #0c0d0e; /* on a blue button: 6.7:1, where white is 2.9:1 */
+    --button-hover: #4dbbff;
+    --hover-color: #f3f5f6; /* behind an entry under the pointer */
+    --news-paper: #f1f1ee; /* Integuide AI News: its grey paper and its ink */
+    --news-ink: #1a1918;
+    --frame-color: #f7f7f7; /* near Luma's own, while it loads */
+    --shot-opacity: 0.12; /* preview images: faint, as the words over them are dark */
+    --header-color: #0c0d0e;
+    --border-color: #d8dbde;
+    --muted-color: #55595d; /* labels, dates, notes */
+    --quiet-color: #63676b; /* menu, placeholders, button edges */
+    --field-border: #84888c;
+    --underline-color: #92969a; /* links in the text colour: members, organisations */
+    --error-color: #b3261e;
+    --radius: 3px;
+    --section-gap: 4rem; /* between sections; under a heading it is 1rem */
 }
 
 html {
     /* always reserve the scrollbar gutter, so short pages do not shift
        the centred column sideways relative to long ones */
     scrollbar-gutter: stable;
+    /* a link to a part of the page stops with some space above it */
+    scroll-padding-top: 1.5rem;
+}
+
+/* and glides there, unless the visitor's device is set to reduce motion */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
 }
 
 body {
@@ -19,9 +45,10 @@ body {
     max-width: 800px;
     margin: 0 auto;
     padding: 10px;
-    font-family: "Inter", sans-serif;
-    line-height: 1.4;
-    font-size: 0.875rem; /* This is equivalent to 14px */
+    /* the visitor's own system font: nothing to download */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 1rem;
 }
 
 a {
@@ -33,9 +60,38 @@ a:hover {
     text-decoration: underline;
 }
 
-h1, h2, h3 {
+/* an address is one long word: let it wrap on a very narrow screen */
+a[href^="mailto:"] {
+    overflow-wrap: anywhere;
+}
+
+h1, h2 {
     color: var(--header-color);
     text-align: center;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.content > p,
+.content > ul {
+    text-wrap: pretty;
+}
+
+/* A line that opens to show more: works by click, tap and keyboard */
+.more summary {
+    width: fit-content;
+    padding: 0.25rem 0;
+    color: var(--link-color);
+    cursor: pointer;
+}
+
+.more summary:hover {
+    text-decoration: underline;
+}
+
+.more p {
+    margin: 0.35rem 0 1rem;
+    text-wrap: pretty;
 }
 
 .container {
@@ -43,92 +99,189 @@ h1, h2, h3 {
     flex-direction: row;
     align-items: flex-start;
     gap: 2rem;
-    margin-bottom: 2rem;
 }
 
 .content {
     flex: 1;
     order: 1;
-    margin-top: -10px;
 }
 
-/* Members Grid */
-.members-grid {
+/* The space between sections is --section-gap alone, whatever a section
+   starts or ends with. */
+.content > :first-child {
+    margin-top: 0;
+}
+
+.content > :last-child {
+    margin-bottom: 0;
+}
+
+/* Home: what the place is, beside what you need to know to come */
+#about .content {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 2rem;
-    margin-top: 1.5rem;
-}
-
-.member-card {
-    text-align: center;
-    padding: 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.02);
-}
-
-.member-card h4 {
-    margin: 0 0 0.25rem 0;
-    font-size: 1.1rem;
-}
-
-.member-card p {
-    color: #999;
-    font-size: 0.9rem;
-    margin: 0.1rem 0;
-}
-
-
-/* Contact: form on the left, details filling the space beside it */
-.contact-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr) 15rem;
     align-items: start;
-    margin-top: 1.25rem;
+    gap: 3rem;
+}
+
+.lead {
+    margin: 0 0 1rem;
+    color: var(--header-color);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.intro p:last-child {
+    margin-bottom: 0;
+}
+
+.visiting {
+    padding-top: 0.4rem;
+}
+
+.visiting dl {
+    margin: 0;
+}
+
+.visiting dt {
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+.visiting dd {
+    margin: 0 0 0.6rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+@media (min-width: 641px) {
+    .visiting dd:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+}
+
+/* Members: the kind of work on the left, where the other pages have dates,
+   and the people doing it on the right, three to a row */
+.member-group,
+.entry-group {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.member-group:last-child,
+.entry-group:last-child {
+    padding-bottom: 0;
+}
+
+.member-group h3,
+.entry-group h3 {
+    margin: 0;
+    line-height: 1.4;
+    text-align: left;
+}
+
+.people {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.people li {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.member-name,
+.member-org {
+    display: block;
+}
+
+.member-name {
+    color: var(--header-color);
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.member-org {
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+/* The padding makes them taller to tap without moving anything */
+.people a {
+    padding: 0.25rem 0;
+}
+
+.member-org a {
+    color: inherit;
+}
+
+/* Contact: email and phone side by side, then the form under them on the
+   same two columns, with the message across both */
+.contact-details,
+.contact-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
 }
 
 .contact-details {
-    grid-column: 2;
-    grid-row: 1;
+    margin-bottom: 1.75rem;
 }
 
 .contact-detail {
-    margin: 0 0 1rem 0;
+    margin: 0;
 }
 
 .contact-detail span {
     display: block;
-    color: #999;
+    color: var(--muted-color);
     font-size: 0.8rem;
     margin-bottom: 0.1rem;
 }
 
-.contact-note {
-    margin-top: 1.5rem;
-    color: #999;
+/* what to put in a field, between its label and its box */
+.field-hint {
+    margin: 0 0 0.25rem;
+    color: var(--muted-color);
     font-size: 0.85rem;
-    line-height: 1.6;
+    line-height: 1.5;
 }
 
 .contact-form ::placeholder {
-    color: #8c8c8c;
+    color: var(--quiet-color);
 }
 
 /* Contact Form */
-.contact-form {
-    grid-column: 1;
-    grid-row: 1;
+.field {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    margin-top: 1rem;
+}
+
+.contact-form {
+    row-gap: 0.5rem;
+}
+
+.field-wide,
+.contact-form button,
+.form-status {
+    grid-column: 1 / -1;
 }
 
 .contact-form label {
     font-size: 0.85rem;
-    color: #999;
+    color: var(--muted-color);
 }
 
 .contact-form input,
@@ -136,9 +289,9 @@ h1, h2, h3 {
     font-family: inherit;
     font-size: 1rem; /* under 16px, an iPhone zooms the page in on a tapped field */
     color: var(--text-color);
-    background-color: rgba(255, 255, 255, 0.02);
-    border: 1px solid #6b6b6b; /* a box to type in has to be seen: 3.5:1 */
-    border-radius: 8px;
+    background-color: var(--bg-color);
+    border: 1px solid var(--field-border); /* a box to type in has to be seen: 3.5:1 */
+    border-radius: var(--radius);
     padding: 0.5rem 0.6rem;
     margin-bottom: 0.75rem;
     width: 100%;
@@ -154,12 +307,12 @@ h1, h2, h3 {
    Before the focus rule, so the field being typed in still shows focus. */
 .contact-form input[aria-invalid="true"],
 .contact-form textarea[aria-invalid="true"] {
-    border-color: #ff9d9d;
+    border-color: var(--error-color);
 }
 
 .contact-form input:focus,
 .contact-form textarea:focus {
-    outline: none;
+    outline: 1px solid var(--link-color); /* with the border, a 2px ring */
     border-color: var(--link-color);
 }
 
@@ -171,15 +324,16 @@ h1, h2, h3 {
 /* The site's one button style: the contact form's Send and the Donate links */
 .contact-form button,
 .donate-button {
-    align-self: flex-start;
+    justify-self: start;
     font-family: inherit;
-    font-size: 0.9rem;
-    line-height: normal;
+    font-size: 1rem;
+    line-height: 1.25;
+    font-weight: 600;
     color: var(--text-color);
-    background-color: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 0.5rem 1.1rem;
+    background-color: transparent;
+    border: 1px solid var(--quiet-color); /* 5.7:1, so it stands out as the thing to press */
+    border-radius: var(--radius);
+    padding: 0.7rem 1.25rem;
     cursor: pointer;
 }
 
@@ -192,10 +346,28 @@ h1, h2, h3 {
     text-decoration: none;
 }
 
+/* The main thing to press in its part of the page */
+.contact-form button,
+.button-main {
+    color: var(--button-text);
+    background-color: var(--logo-blue);
+    border-color: var(--logo-blue);
+}
+
+.contact-form button:hover,
+.contact-form button:focus-visible,
+.button-main:hover,
+.button-main:focus-visible {
+    color: var(--button-text);
+    background-color: var(--button-hover);
+    border-color: var(--button-hover);
+}
+
 /* Send waits for an answer, which can take a minute: look switched off */
 .contact-form button:disabled {
     border-color: var(--border-color);
     color: var(--text-color);
+    background-color: transparent;
     opacity: 0.5;
     cursor: default;
 }
@@ -210,6 +382,7 @@ h1, h2, h3 {
 
 .donate-lead {
     font-style: italic;
+    text-wrap: balance;
     margin: 0 0 0.75rem;
 }
 
@@ -224,7 +397,7 @@ h1, h2, h3 {
 .form-status {
     margin-top: 0.75rem;
     font-size: 0.9rem;
-    color: #999;
+    color: var(--muted-color);
 }
 
 .form-status-ok {
@@ -233,7 +406,7 @@ h1, h2, h3 {
 
 .form-status-error,
 .field-error {
-    color: #ff9d9d;
+    color: var(--error-color);
 }
 
 /* Not a failure, but it needs to be noticed */
@@ -270,7 +443,7 @@ h1, h2, h3 {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .gallery img:first-child {
@@ -288,7 +461,7 @@ h1, h2, h3 {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .photo-wide {
@@ -308,6 +481,11 @@ h1, h2, h3 {
     padding: 0;
     border: 0;
     background-color: rgba(0, 0, 0, 0.94);
+    /* photos look best on black, so in here the colours are for that */
+    color-scheme: dark;
+    --text-color: #e6e6e6;
+    --link-color: #8ec8ff;
+    --border-color: #5c5c5c;
 }
 
 html:has(.viewer[open]) {
@@ -347,7 +525,7 @@ html:has(.viewer[open]) {
     color: var(--text-color);
     background-color: rgba(18, 18, 18, 0.7);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius);
     cursor: pointer;
 }
 
@@ -355,7 +533,6 @@ html:has(.viewer[open]) {
 .viewer button:focus-visible {
     border-color: var(--link-color);
     color: var(--link-color);
-    outline: none;
 }
 
 .viewer-close {
@@ -380,38 +557,7 @@ html:has(.viewer[open]) {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 8px;
-}
-
-/* Member cards: names link with a persistent underline so they are
-   discoverable, organisations stay muted with hover only */
-.member-card h4 a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: #555;
-    text-underline-offset: 3px;
-}
-
-.member-card h4 a:hover,
-.member-card h4 a:focus-visible {
-    text-decoration-color: var(--text-color);
-}
-
-.member-card p a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.member-card p a:hover,
-.member-card p a:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-/* Google's and Luma's pages don't say they are dark. In a frame that does,
-   the browser puts white behind them until they load. */
-iframe {
-    color-scheme: light;
+    border-radius: var(--radius);
 }
 
 /* Map Container */
@@ -422,33 +568,43 @@ iframe {
 
 /* Section Spacing */
 section {
-    margin-bottom: 3rem;
+    margin-bottom: var(--section-gap);
+}
+
+/* the opening lines and the photos under them read as one */
+#about {
+    margin-bottom: 2.5rem;
+}
+
+/* Members: the list sits a little nearer to what is above it */
+#membership {
+    margin-bottom: 2.5rem;
 }
 
 h2 {
-    font-size: 1.65em;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
 }
 
+/* a part of the section above it, so clearly smaller than its h2 */
 h3 {
-    margin-bottom: 1rem;
-    font-size: 1.25rem;
-}
-
-h4 {
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-    font-size: 1.2rem;
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.125rem;
     text-align: center;
 }
 
 /* Lists */
-ul {
-    line-height: 1.8;
+li {
+    margin-bottom: 0.35rem;
+}
+
+li:last-child {
+    margin-bottom: 0;
 }
 
 /* Supporters Section */
 .supporters-list {
-    margin-top: 1.5rem;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
@@ -458,8 +614,7 @@ ul {
     margin-bottom: 0;
     padding: 1rem;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.02);
+    border-radius: var(--radius);
 }
 
 /* An odd last card fills its row instead of leaving a gap beside it. */
@@ -467,7 +622,7 @@ ul {
     grid-column: 1 / -1;
 }
 
-.supporter-item h4 {
+.supporter-item h3 {
     margin-top: 0;
     margin-bottom: 0.5rem;
     color: var(--header-color);
@@ -480,43 +635,21 @@ ul {
     line-height: 1.6;
 }
 
-/* Other Spaces Section */
-.space-list {
-    margin-top: 1.5rem;
-}
-
-.space-item {
-    margin-bottom: 2rem;
-    padding: 1rem;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.02);
-}
-
-.space-item h4 {
-    margin-top: 0;
-    margin-bottom: 0.5rem;
-    color: var(--header-color);
-    font-size: 1.1rem;
-    text-align: left;
-}
-
-.space-item p {
-    margin: 0.5rem 0;
-    line-height: 1.6;
-}
-
 /* Site title with logo mark */
 .site-title {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    margin: 1.2rem 0 0.6rem;
+    font-size: 1.75rem;
 }
 
+/* the shaded mark. Its shadow is the bottom fifth, so it hangs a little low */
 .site-logo {
-    height: 1.6em;
-    width: auto;
+    width: 1.55em;
+    height: auto;
+    margin-bottom: -0.3em;
     flex-shrink: 0;
 }
 
@@ -532,11 +665,40 @@ ul {
 }
 
 .site-nav a {
-    color: #8c8c8c;
+    color: var(--quiet-color);
     font-size: 1rem;
-    padding-bottom: 0.35rem;
+    padding: 0.6rem 0 0.35rem; /* tall enough to tap */
     border-bottom: 2px solid transparent;
     transition: color 0.15s ease;
+}
+
+/* With room for both, the name on the left and the menu on the right */
+@media (min-width: 820px) {
+    .site-header {
+        display: flex;
+        flex-wrap: wrap; /* for a reader with larger text */
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 1.5rem;
+        margin: 0.75rem 0 2.5rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .site-title {
+        margin: 0.75rem 0;
+        font-size: 1.375rem;
+    }
+
+    .site-nav {
+        gap: 0 1.5rem;
+        padding: 0;
+        margin: 0;
+        border: 0;
+    }
+
+    .site-nav a {
+        white-space: nowrap;
+    }
 }
 
 .site-nav a:hover {
@@ -547,12 +709,46 @@ ul {
 
 .site-nav a[aria-current="page"] {
     color: var(--link-color);
-    border-bottom-color: var(--link-color);
+    border-bottom-color: var(--logo-blue);
+}
+
+/* Code of conduct: a note, and the links to it and back */
+.note {
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+.note-ref {
+    padding: 0.5rem 0.35rem; /* easier to tap, without moving the line */
+    margin: 0 -0.35rem;
+}
+
+/* The same on every page, and quieter than what is above it */
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 2rem;
+    padding: 1rem 0 1.5rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.site-footer a {
+    padding: 0.4rem 0; /* tall enough to tap */
+    color: var(--muted-color);
+}
+
+.site-footer a:hover {
+    color: var(--text-color);
 }
 
 .events-note {
-    color: #999;
-    font-size: 0.85rem;
+    color: var(--muted-color);
+    font-size: 0.9rem;
     text-align: center;
     margin-top: -0.25rem;
 }
@@ -576,61 +772,91 @@ ul {
     width: 100%;
     height: 440px;
     border: 0;
-    border-radius: 8px;
-    background-color: #232323; /* Luma's dark background, while it loads */
+    border-radius: var(--radius);
+    background-color: var(--frame-color);
 }
 
-/* Archive headings sit quieter than the live sections */
-#past-events h3,
-#past-discussions h3 {
-    color: #999;
-}
-
-/* Past Discussions */
-.discussion-list,
-.work-list {
-    margin-top: 1.5rem;
-}
-
-.discussion-item,
-.work-item {
+/* Home: events beside recent work, or above it on a phone */
+.recent-columns {
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    column-gap: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 3rem;
+}
+
+.recent-columns h2,
+#join h2,
+#host h2,
+.recent-columns > div > h3 {
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
 }
 
 .discussion-item {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
 }
 
-/* only work entries get the padded, hoverable block */
+.recent-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    margin-bottom: 0.75rem;
+    border-radius: var(--radius);
+}
+
+.recent-more {
+    margin: 0;
+}
+
+.recent-more a {
+    display: inline-block;
+    padding: 0.35rem 0; /* tall enough to tap */
+}
+
+/* Entries on Events and Recent Work: the month, or the kind of work, on the
+   left and its entries on the right, laid out like the members */
+.entry-group {
+    --entry-gap: 0.45rem; /* above and below each entry */
+}
+
+#recent-work .entry-group {
+    --entry-gap: 0.75rem; /* these have a line more */
+}
+
+.entry-group h3 {
+    font-size: 1rem; /* "September 2026" on one line */
+}
+
 .work-item {
     position: relative;
     isolation: isolate; /* keeps the preview image's z-index inside its entry */
     overflow: hidden;
     /* as far out as the page's own 10px padding: any further and a tablet
        scrolls sideways */
-    padding: 1rem 10px 0.85rem;
+    padding: var(--entry-gap) 10px;
     margin: 0 -10px;
-    border-radius: 8px;
+    border-radius: var(--radius);
     transition: background-color 0.15s ease;
 }
 
+.work-item:first-child {
+    margin-top: calc(-1 * var(--entry-gap));
+}
+
+.work-item:last-child {
+    margin-bottom: calc(-1 * var(--entry-gap));
+}
+
 .work-item:hover {
-    background-color: rgba(255, 255, 255, 0.045);
+    background-color: var(--hover-color);
 }
 
-.work-item:not(:last-child) {
-    border-bottom: 1px solid var(--border-color);
-}
-
-/* everything except the date sits in the right-hand column */
-.discussion-item > :not(.discussion-date),
-.work-item > :not(.work-date) {
-    grid-column: 2;
-}
-
+.discussion-item h3,
 .discussion-item h4,
+.work-item h3,
 .work-item h4 {
     margin: 0 0 0.15rem 0;
     font-size: 1.1rem;
@@ -639,41 +865,121 @@ ul {
     text-align: left;
 }
 
+.discussion-item h3 a,
 .discussion-item h4 a,
+.work-item h3 a,
 .work-item h4 a {
+    display: inline-block;
+    padding: 0.4rem 0; /* tall enough to tap; the margin keeps the spacing */
+    margin: -0.4rem 0;
     color: inherit;
     text-decoration: none;
 }
 
+.discussion-item h3 a:hover,
+.discussion-item h3 a:focus-visible,
 .discussion-item h4 a:hover,
 .discussion-item h4 a:focus-visible,
+.work-item h3 a:hover,
+.work-item h3 a:focus-visible,
 .work-item h4 a:hover,
 .work-item h4 a:focus-visible {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-.discussion-item p,
-.work-item p {
+.discussion-item p {
     margin: 0.2rem 0;
     line-height: 1.6;
 }
 
-.discussion-date,
-.work-date {
-    grid-column: 1;
-    grid-row: 1;
+.work-item p {
     margin: 0;
-    padding-top: 0.15rem;
-    color: #999;
+    line-height: 1.6;
+}
+
+.discussion-date {
+    margin: 0;
+    color: var(--muted-color);
     font-size: 0.85rem;
     line-height: 1.4;
 }
 
 .discussion-source,
 .work-source {
-    color: #999;
+    color: var(--muted-color);
     font-size: 0.9rem;
+}
+
+/* our members, among a piece's authors */
+.work-source b {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+/* the subject of a piece that is not under its subject's heading */
+.subject {
+    display: block;
+    width: fit-content;
+    margin-top: 0.3rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: var(--radius);
+    background-color: #e5f5ff; /* the logo's blue, very pale */
+    color: var(--text-color);
+    font-size: 0.8rem;
+}
+
+/* An entry: its title and date together open what it's about, and the link.
+   The title is not a link itself, as it was too easy to follow by mistake. */
+.work-item .about summary {
+    position: relative;
+    width: auto;
+    padding: 0 1.75rem 0 0;
+    color: var(--text-color);
+    list-style: none;
+    cursor: pointer;
+}
+
+.work-item .about summary::-webkit-details-marker {
+    display: none;
+}
+
+.work-item .about summary:hover {
+    text-decoration: none;
+}
+
+.work-item .about summary::after {
+    content: '';
+    position: absolute;
+    top: 0.3rem;
+    right: 0.35rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--logo-blue);
+    border-bottom: 2px solid var(--logo-blue);
+    transform: rotate(45deg);
+}
+
+.work-item .about[open] > summary::after {
+    top: 0.55rem;
+    transform: rotate(-135deg);
+}
+
+.about .work-source {
+    display: block;
+    line-height: 1.5;
+}
+
+.work-item .about .entry-desc,
+.work-item .entry-link {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem; /* as the date */
+    line-height: 1.5;
+}
+
+.entry-link a {
+    display: inline-block;
+    padding: 0.25rem 0;
 }
 
 /* the newest headline, which work.html's script adds */
@@ -681,11 +987,184 @@ ul {
     overflow-wrap: anywhere;
 }
 
-.entry-desc {
-    margin-top: 0.55rem;
-    max-width: 82ch;
-    line-height: 1.75;
-    color: #c9c9c9;
+.work-item .work-latest,
+.work-item .entry-desc {
+    margin-top: 0.25rem;
+    text-wrap: pretty;
+}
+
+/* Said by screen readers, not shown */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The top of Recent Work: the newest pieces, with Integuide AI News beside
+   them */
+.front-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* in line with the subjects below */
+    gap: 1.5rem 2.5rem;
+    margin: 2.75rem 0 2rem;
+}
+
+.front-page .top-story {
+    margin: -0.6rem 0 0;
+    padding: 0.825rem 1.25rem 1.1rem;
+}
+
+.front-page .top-story,
+.front-page .top-story:hover {
+    background-color: var(--news-paper);
+}
+
+.top-story h3,
+.top-story h3 a {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+/* Only the name from the screenshot, level with the heading beside it and
+   with a line under it, as there */
+.masthead {
+    display: block;
+    box-sizing: border-box;
+    overflow: hidden;
+    aspect-ratio: 340 / 32;
+    border-bottom: 2px solid var(--news-ink);
+}
+
+.masthead img {
+    display: block;
+    width: 102.4%;
+    max-width: none;
+    height: auto;
+    margin: -7.1% 0 0 -10.6%;
+    clip-path: inset(24% 0 41%); /* not the lines or the date round the name */
+    /* its paper goes white, then takes the panel's grey */
+    filter: brightness(1.08);
+    mix-blend-mode: multiply;
+}
+
+.top-story .work-latest {
+    margin-top: 0.75rem;
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+.top-story .work-latest a {
+    display: block;
+    margin-top: 0.1rem;
+    color: var(--news-ink);
+    font-family: Fraunces, Georgia, 'Times New Roman', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    text-wrap: balance;
+}
+
+.top-story .work-latest a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.top-story .work-latest + .entry-desc {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.top-story .work-latest[hidden] + .entry-desc {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.top-story .entry-desc {
+    margin: 0.75rem 0 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.latest {
+    --entry-gap: 0.65rem;
+}
+
+/* named and underlined like the subjects, so it doesn't read as more of
+   Integuide's news */
+.latest h3:first-child {
+    margin: 0 0 0.4rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--logo-blue);
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+.latest h4 {
+    font-size: 1rem;
+}
+
+/* Technical beside Policy, and General/Strategy across the bottom */
+.subjects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2.5rem;
+}
+
+.subjects .entry-group {
+    display: block;
+    padding: 0;
+    border-top: 0;
+}
+
+.subjects .entry-group + .entry-group {
+    margin-top: 0;
+}
+
+.subjects #general {
+    grid-column: 1 / -1;
+}
+
+#general > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+    margin: calc(-1 * var(--entry-gap)) 0;
+}
+
+#general .more {
+    grid-column: 1 / -1;
+}
+
+.more-work .work-item:first-child {
+    margin-top: 0;
+}
+
+#general .more-work {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+}
+
+/* the row above does this for them all, however many there are */
+#general .work-item {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.subjects .entry-group h3 {
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--logo-blue);
+    font-size: 1.1rem;
+}
+
+.subjects h4 {
+    font-size: 1rem;
 }
 
 /* Optional: a faint preview image revealed on hover, masked away from the text */
@@ -694,7 +1173,6 @@ ul {
     position: absolute;
     z-index: -1; /* behind the words, which it would dim */
     inset: 0;
-    background-image: var(--entry-shot);
     background-size: cover;
     background-position: right center;
     opacity: 0;
@@ -704,59 +1182,139 @@ ul {
     mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,0) 55%);
 }
 
-.work-item[style*='--entry-shot']:hover::before {
-    /* light screenshots read at a lower opacity than dark ones;
-       override per entry with --entry-shot-opacity */
-    opacity: var(--entry-shot-opacity, 0.28);
+/* The first two sections side by side, and the calendar across both */
+.events-top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
 }
 
-/* A touch screen has no hover, so don't download the images there */
-@media (hover: none) {
-    .work-item[style*='--entry-shot']::before {
-        background-image: none;
+#upcoming {
+    grid-column: 1 / -1;
+}
+
+#join h2,
+#host h2 {
+    font-size: 1.25rem;
+}
+
+#join .recent-photo,
+#host .recent-photo {
+    margin: 1.25rem 0 0;
+}
+
+/* side by side, the two photos end level: each fills what its words leave */
+@media (min-width: 641px) {
+    #join,
+    #host {
+        align-items: stretch;
+    }
+
+    #join .content,
+    #host .content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* margins don't merge in a flex column */
+    #host p {
+        margin-top: 0;
+    }
+
+    #join .recent-photo,
+    #host .recent-photo {
+        margin-top: 0.25rem;
+        flex: 1 1 0;
+        height: 0;
+        min-height: 17rem;
+        aspect-ratio: auto;
     }
 }
 
-/* Member Organisations */
+/* The older events open under their link */
+.more-events summary {
+    width: fit-content;
+    margin-top: 0.75rem;
+    padding: 0.4rem 0;
+    color: var(--link-color);
+    cursor: pointer;
+}
+
+.more-events summary:hover {
+    text-decoration: underline;
+}
+
+/* in half the page's width, so each month is above its events */
+.more-events .entry-group {
+    display: block;
+    padding: 0;
+    margin-top: 1rem;
+    border-top: 0;
+}
+
+.more-events .entry-group + .entry-group {
+    margin-top: 1.75rem;
+}
+
+.more-events .entry-group h3 {
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Named only here, so an image is downloaded when its entry is first
+   hovered, and never on a touch screen, which has no hover. */
+@media (hover: hover) {
+    .work-item[style*='--entry-shot']:hover::before {
+        background-image: var(--entry-shot);
+        /* override per entry with --entry-shot-opacity */
+        opacity: var(--entry-shot-opacity, var(--shot-opacity));
+    }
+}
+
+/* Member Organisations: underlined like the members' names, so they read
+   as links without a hover */
 .org-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.75rem;
     list-style: none;
     padding: 0;
-    margin: 1.25rem 0 1rem 0;
-    text-align: center;
-    line-height: 2;
+    margin: 0.75rem 0;
 }
 
 .org-list li {
-    display: inline-block;
-    font-size: 0.95rem;
-    white-space: nowrap;
+    margin: 0;
+    text-align: center; /* a long name takes two lines on a phone */
 }
 
 .org-list a {
+    display: inline-block;
+    padding: 0.35rem 0;
     color: inherit;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--underline-color);
+    text-underline-offset: 3px;
 }
 
 .org-list a:hover,
 .org-list a:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.org-list li:not(:last-child)::after {
-    content: "\00b7";
-    color: #555;
-    padding: 0 0.55rem;
+    text-decoration-color: var(--text-color);
 }
 
 .org-footnote {
     text-align: center;
-    color: #999;
-    font-size: 0.85rem;
+    color: var(--muted-color);
+    font-size: 0.9rem;
 }
 
 /* For narrow screens, adjust sizes but maintain layout */
 @media (max-width: 640px) {
+    :root {
+        --section-gap: 3.25rem;
+    }
+
     .container {
         flex-direction: column;
         /* Full width. Centred, a section shrinks to its text: the members'
@@ -769,52 +1327,108 @@ ul {
     .content {
         order: 2;
         text-align: left;
-        margin-top: -10px;
     }
 
-    h1 {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem; /* Reduce space below the heading */
-    }
-
-    h2 {
+    .site-title {
         font-size: 1.375rem;
     }
 
+    /* still larger than the names on the cards */
+    h2 {
+        font-size: 1.25rem;
+    }
+
     h3 {
+        font-size: 1.0625rem;
+    }
+
+    .member-group,
+    .entry-group {
+        display: block;
+        padding: 1.25rem 0;
+    }
+
+    .member-group h3,
+    .entry-group h3 {
+        margin-bottom: 0.75rem;
+    }
+
+    .people {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem 1rem;
+    }
+
+    .member-name {
         font-size: 1rem;
     }
 
-    .members-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
+    #about .content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
     }
 
-    .member-card {
-        padding: 0.75rem 0.5rem;
+    /* each label on the same line as its answer */
+    .visiting dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        border-top: 1px solid var(--border-color);
     }
 
+    .visiting dt,
+    .visiting dd {
+        margin: 0;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1rem;
+    }
+
+    .visiting dd {
+        padding-left: 1.5rem;
+    }
+
+    .lead {
+        font-size: 1.5rem;
+    }
+
+    /* a list with a line between names: seven boxes are a long scroll */
     .supporters-list {
         grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .supporter-item {
+        padding: 0.75rem 0;
+        border-width: 0 0 1px;
+        border-radius: 0;
+    }
+
+    .supporter-item:last-child {
+        border-bottom: 0;
+    }
+
+    .supporter-item h3 {
+        margin-bottom: 0.15rem;
+        font-size: 1rem;
+    }
+
+    .supporter-item p {
+        margin: 0;
+        color: var(--muted-color);
+        font-size: 0.9rem;
+        line-height: 1.5;
     }
 
     .photo-grid {
         grid-template-columns: 1fr;
     }
 
-    #event-photos .photo-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .contact-layout {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-    }
-
     .contact-form,
     .contact-details {
-        grid-column: auto;
-        grid-row: auto;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact-details {
+        row-gap: 0.75rem;
     }
 
     /* the large photo, and the other two side by side under it */
@@ -842,22 +1456,41 @@ ul {
         font-size: 0.9rem;
     }
 
-    .discussion-item,
+    .front-page,
+    .subjects,
+    #general > div,
+    #general .more-work,
+    .recent-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .front-page .top-story {
+        margin-top: 0;
+        padding-top: 1.1rem;
+    }
+
     .work-item {
-        display: block;
         padding-left: 0;
         padding-right: 0;
         margin-left: 0;
         margin-right: 0;
     }
 
-    .discussion-date,
-    .work-date {
+    .discussion-date {
         margin-bottom: 0.2rem;
-        padding-top: 0;
     }
 
     .calendar-embed iframe {
         height: 470px;
+    }
+
+    /* Events: one column, with what's coming up before hosting */
+    .events-top {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #host {
+        order: 1;
     }
 }

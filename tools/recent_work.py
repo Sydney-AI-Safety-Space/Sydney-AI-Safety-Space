@@ -45,7 +45,6 @@ MEMBERS = {
     'James Dao': [LESSWRONG + 'BpA9Ghs5zdnno99mq'],
     'Chris Mathwin': [],
     'Tania Sadhani': [],
-    'Eric Ren': ['https://ezr.bearblog.dev/feed/?type=rss'],
     'Chris Leong': [LESSWRONG + 'XLwKyCK7JmC292ZCC'],
     'Sean Peters': [LESSWRONG + '4Gfh22pKhHBNs3ugz'],
     'Slava Chalnev': [LESSWRONG + 'R8tq2hidCoFqpkZDd'],
@@ -58,7 +57,6 @@ MEMBERS = {
     'Stephen Elliott': [LESSWRONG + 'C6rWJ9giqbxLFeo3v', 'https://www.stelliott.online/feed.xml',
                         'https://stephenelliott701580.substack.com/feed'],
     'Chris MacLeod': [],
-    'Karen Kusuma': [],
     'Kevin Hou': ['https://reversepsychiatry.substack.com/feed', 'https://orangethought.substack.com/feed'],
     'Harry Wu': [LESSWRONG + 'EJjb8BJGhbLguSFfm'],
     'Jaymari Chua': [],
@@ -81,25 +79,26 @@ WORKPLACES = {
 
 # Feeds with no posts yet (25 December 2026). Any other that comes back empty
 # is a problem: it would look like nothing new.
-EMPTY = {'https://ezr.bearblog.dev/feed/?type=rss', EA_FORUM + 'nA6v4RRcRyBSeptag'}
+EMPTY = {EA_FORUM + 'nA6v4RRcRyBSeptag'}
 
 # Papers. Only names rare enough that a match is very likely to be our member.
 ARXIV = ['Soroush Pour', 'Chris Mathwin', 'Tania Sadhani', 'Slava Chalnev', 'Janna Tay', 'Zac Broeren',
-         'Yanni Kyriacos', 'Jasper Timm', 'Karen Kusuma', 'Jaymari Chua', 'Angelica Chowdhury']
+         'Yanni Kyriacos', 'Jasper Timm', 'Jaymari Chua', 'Angelica Chowdhury']
 ALSO_KNOWN_AS = {'Sviatoslav Chalnev': 'Slava Chalnev'}  # how a name is written on papers
 
 # No feed, or none that says enough: open these and look.
 BY_HAND = {
     'https://faultlineai.com/blog/': 'Kevin Hou',
-    'https://www.arcadiaimpact.org/blog': 'Tania Sadhani',
+    'https://generality.org/blog': 'Tania Sadhani',
     'https://harmonyintelligence.com/blog': 'Soroush Pour, Chris Mathwin',
-    'https://www.goodancestors.org.au/our-work': 'Luke Freeman',
+    'https://www.goodancestors.org.au/our-work/ai-safety': 'Luke Freeman',
     'https://law-ai.org/team/janna-tay/': 'Janna Tay',
 }
 
 # Links looked at and left off the page, so they aren't listed again.
 LEFT_OFF = {
     'https://law-ai.org/fraudbench/',  # names Janna Tay only in its further reading
+    'https://law-ai.org/ai-criminals/',  # so does this one
     'https://www.gigascale-labs.org/posts/2026/09/largeagentsystems-org/',  # the page links to the site itself
     'https://www.gigascale-labs.org/posts/2026/10/paperclips/',  # a student society
     'https://www.gigascale-labs.org/posts/2026/12/sapere-aude/',  # other people's project
@@ -169,9 +168,11 @@ def read_page(page):
     """work.html's entries: [(day, title, link, source line)]."""
     entries = []
     for item in page.split('<div class="work-item"')[1:]:
-        when = clean(re.search(r'class="work-date">(.*?)</p>', item, re.S)[1])
-        link, title = re.search(r'<h4><a href="([^"]+)"[^>]*>(.*?)</a>', item, re.S).groups()
-        source = clean(re.search(r'class="work-source">(.*?)</p>', item, re.S)[1])
+        when = clean(re.search(r'class="work-date">(.*?)</span>', item, re.S)[1])
+        title = re.search(r'<h[34]>(.*?)</h[34]>', item, re.S)[1]
+        link = re.search(r'<a href="([^"]+)"', item)[1]
+        title = re.sub(r' \(opens in a new tab\)', '', title)  # for screen readers
+        source = clean(re.search(r'class="work-date">.*?</span>(.*?)(?:</p>|</summary>|<span class="subject">)', item, re.S)[1])
         day = None
         if when != 'Every day':
             day = datetime.strptime(when if when[0].isdigit() else '1 ' + when, '%d %B %Y').date()
@@ -184,16 +185,18 @@ def main(today=None):
     year_ago = today - timedelta(days=365)
     problems = []
 
-    entries = read_page((ROOT / 'work.html').read_text())
+    # The newest pieces at the top, then each subject's, are each newest first.
+    groups = [read_page(group) for group in (ROOT / 'work.html').read_text().split('<div class="entry-group"')]
+    entries = [entry for group in groups for entry in group]
     known = {same(x) for e in entries for x in e[1:3]} | {same(x) for x in LEFT_OFF}
-    days = [e[0] for e in entries if e[0]]
-    if days != sorted(days, reverse=True):
+    days = [[e[0] for e in group if e[0]] for group in groups]
+    if any(group != sorted(group, reverse=True) for group in days):
         problems.append('work.html is not newest first')
     for day, title, _, _ in entries:
         if day and day < year_ago:
             problems.append(f'work.html: over a year old, consider taking it off: {title}')
 
-    listed = re.findall(r'<h4>(.*?)</h4>', (ROOT / 'members.html').read_text(), re.S)
+    listed = re.findall(r'<span class="member-name">(.*?)</span>', (ROOT / 'members.html').read_text(), re.S)
     listed = {clean(name) for name in listed}
     for name in sorted(listed - MEMBERS.keys()):
         problems.append(f'{name} is on members.html but not in tools/recent_work.py: find their feeds')

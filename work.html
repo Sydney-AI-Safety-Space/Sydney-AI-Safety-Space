@@ -21,131 +21,248 @@
     <meta name="twitter:image:alt" content="Sydney AI Safety Space Logo">
 </head>
 <body>
-    <h2 class="site-title"><img src="static/logo-mark.png" alt="" class="site-logo">Sydney AI Safety Space</h2>
+    <header class="site-header">
+        <h1 class="site-title"><img src="static/logo-mark.png" width="94" height="111" alt="" class="site-logo">Sydney AI Safety Space</h1>
+        <nav class="site-nav" aria-label="Main">
+            <a href="index.html">Home</a>
+            <a href="members.html">Members</a>
+            <a href="events.html">Events</a>
+            <a href="work.html" aria-current="page">Recent Work</a>
+            <a href="photos.html">Photos</a>
+        </nav>
+    </header>
 
-    <nav class="site-nav">
-        <a href="index.html">Home</a>
-        <a href="members.html">Members</a>
-        <a href="events.html">Events</a>
-        <a href="work.html" aria-current="page">Recent Work</a>
-        <a href="photos.html">Photos</a>
-    </nav>
-
+    <main>
     <section id="recent-work" class="container">
         <div class="content">
-            <h3>Recent Work from the Community</h3>
-            <div class="work-list">
-                <!-- Integuide AI News stays first: the script below adds its
-                     newest headline. Then each member's latest post, and latest
-                     paper or project, newest first. To bring it up to date:
-                     README, "Bringing Recent Work up to date".
-                     To show a preview image on hover, add:
-                     style="--entry-shot: url('../FILENAME.jpg')"
-                     Path is relative to static/css/, not to this page. See README. -->
-                <div class="work-item" style="--entry-shot: url('../work-integuide.jpg')">
-                    <p class="work-date">Every day</p>
-                    <h4><a href="https://news.integuide.com/" target="_blank" rel="noopener noreferrer">Integuide AI News</a></h4>
-                    <p class="work-source">Hunter Jay &middot; Daily AI Digest</p>
+            <h2>Recent Work from the Community</h2>
+            <!-- The three newest pieces come first, with Integuide AI News beside
+                 them: the second script adds its newest headline. The rest are by
+                 subject, newest first in each: the first script puts any
+                 after the fourth behind a "See more" button. To bring it up to
+                 date: README, "Bringing Recent Work up to date".
+                 To show a preview image on hover, add:
+                 style="--entry-shot: url('../FILENAME.jpg')"
+                 Path is relative to static/css/, not to this page. See README. -->
+            <div class="front-page">
+                <div class="latest">
+                    <h3>Latest from Our Members</h3>
+                    <!-- the label is the subject it moves to, below, once newer pieces push it out -->
+                    <div class="work-item" style="--entry-shot: url('../blog-kevin-narrative.jpg')">
+                        <details class="about">
+                            <summary>
+                                <h4>Narrative is All We Need</h4>
+                                <span class="work-source"><span class="work-date">25 December 2026</span> &middot; <b>Kevin Hou</b> &middot; Substack</span>
+                                <span class="subject">General/Strategy</span>
+                            </summary>
+                            <p class="entry-desc">On young people's anxiety about AI in 2026, and a wish for more hopeful stories in 2027.</p>
+                            <p class="entry-link"><a href="https://orangethought.substack.com/p/narrative-is-all-we-need" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Narrative is All We Need (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                        </details>
+                    </div>
+                    <div class="work-item" style="--entry-shot: url('../blog-vanessa.jpg')">
+                        <details class="about">
+                            <summary>
+                                <h4>Events-Maxxing with SASS</h4>
+                                <span class="work-source"><span class="work-date">24 December 2026</span> &middot; <b>Vanessa Huang</b> &middot; Substack</span>
+                                <span class="subject">General/Strategy</span>
+                            </summary>
+                            <p class="entry-desc">A recap of six AI safety events run for the space during NeurIPS in Sydney.</p>
+                            <p class="entry-link"><a href="https://huangvanessa.substack.com/p/events-maxxing-with-sass" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Events-Maxxing with SASS (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                        </details>
+                    </div>
+                    <div class="work-item" style="--entry-shot: url('../blog-stephen.jpg')">
+                        <details class="about">
+                            <summary>
+                                <h4>Analytical Lenses for Large-Scale Multi-Agent Systems</h4>
+                                <span class="work-source"><span class="work-date">12 December 2026</span> &middot; <b>Stephen Elliott</b> &middot; LessWrong</span>
+                                <span class="subject">Technical</span>
+                            </summary>
+                            <p class="entry-desc">Reasons for studying large multi-agent systems, and different ways of looking at them.</p>
+                            <p class="entry-link"><a href="https://www.lesswrong.com/posts/FxtvCTsTeADcT8XgH/analytical-lenses-for-large-scale-multi-agent-systems" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Analytical Lenses for Large-Scale Multi-Agent Systems (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                        </details>
+                    </div>
+                </div>
+                <div class="work-item top-story">
+                    <h3><a href="https://news.integuide.com/" target="_blank" rel="noopener"><span class="masthead"><img src="static/work-integuide.jpg" width="1200" height="294" alt=""></span><span class="visually-hidden">Integuide AI News (opens in a new tab)</span></a></h3>
                     <p id="latest-edition" class="work-latest" hidden></p>
-                    <p class="entry-desc">A daily newsletter which reads everything coming from frontier labs, research orgs, forums, prediction markets, and twitter, and sends links to the things that matter most from an ASI-pilled perspective.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-vanessa.jpg')">
-                    <p class="work-date">24 December 2026</p>
-                    <h4><a href="https://huangvanessa.substack.com/p/events-maxxing-with-sass" target="_blank" rel="noopener noreferrer">Events-Maxxing with SASS</a></h4>
-                    <p class="work-source">Vanessa Huang &middot; Substack</p>
-                    <p class="entry-desc">A recap of six AI safety events run for the space during NeurIPS in Sydney: why there were so many, what they cost and what came of them.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-stephen.jpg')">
-                    <p class="work-date">12 December 2026</p>
-                    <h4><a href="https://www.lesswrong.com/posts/FxtvCTsTeADcT8XgH/analytical-lenses-for-large-scale-multi-agent-systems" target="_blank" rel="noopener noreferrer">Analytical Lenses for Large-Scale Multi-Agent Systems</a></h4>
-                    <p class="work-source">Stephen Elliott &middot; LessWrong</p>
-                    <p class="entry-desc">Sets out different reasons for studying large multi-agent systems and different ways of looking at them, and the questions each one helps to answer.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-harry.jpg')">
-                    <p class="work-date">5 December 2026</p>
-                    <h4><a href="https://www.lesswrong.com/posts/yg46hoKTRPE8AYGRq/detecting-steganographic-reasoning-capability-via-transfer" target="_blank" rel="noopener noreferrer">Detecting Steganographic Reasoning Capability via Transfer Learning Effects</a></h4>
-                    <p class="work-source">Harry Wu with three co-authors &middot; LessWrong</p>
-                    <p class="entry-desc">Proposes a test for whether a model can hide its reasoning inside ordinary-looking text, based on how quickly it learns a new way to encode it.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-chris-leong.jpg')">
-                    <p class="work-date">11 November 2026</p>
-                    <h4><a href="https://www.lesswrong.com/posts/yZhcnappMq8HPbLwE/day-1-pre-notes-strategy-course-august-2026-version" target="_blank" rel="noopener noreferrer">Day 1 Pre-Notes—Strategy Course (August 2026 Version)</a></h4>
-                    <p class="work-source">Chris Leong &middot; LessWrong</p>
-                    <p class="entry-desc">Unofficial notes for the first session of BlueDot's strategy course, adding questions and counterpoints to its readings.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-carlee.jpg')">
-                    <p class="work-date">9 November 2026</p>
-                    <h4><a href="https://carleehasquestions.substack.com/p/who-gets-a-say-when-ai-does-the-work" target="_blank" rel="noopener noreferrer">Who gets a say when AI does the work?</a></h4>
-                    <p class="work-source">Carlee Potter &middot; Carlee has questions</p>
-                    <p class="entry-desc">On what people would lose if AI did most paid work, and how citizens' assemblies could give them more influence, purpose and connection.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-kevin.jpg')">
-                    <p class="work-date">26 October 2026</p>
-                    <h4><a href="https://faultlineai.com/blog/fault-taxonomy/" target="_blank" rel="noopener noreferrer">Towards a data-driven taxonomy of clinical AI risks</a></h4>
-                    <p class="work-source">Kevin Hou and Max Rollwage &middot; Fault Line AI</p>
-                    <p class="entry-desc">Introduces FAULT, which condenses 1,118 ways clinical AI can fail, gathered from 111 sources, into 22 kinds of risk to test for.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-angelica.jpg')">
-                    <p class="work-date">14 September 2026</p>
-                    <h4><a href="https://arxiv.org/abs/2609.16260" target="_blank" rel="noopener noreferrer">Mapping U.S. Federal AI Governance Against Sector Vulnerability</a></h4>
-                    <p class="work-source">Ho Ting Hung, Angelica Chowdhury and co-authors &middot; arXiv</p>
-                    <p class="entry-desc">Compares how 684 U.S. federal AI governance documents cover 14 sectors and 24 risks with how vulnerable a panel of 272 experts rated those sectors.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-angelica.jpg')">
-                    <p class="work-date">10 September 2026</p>
-                    <h4><a href="https://angiechowdh.substack.com/p/parallels-between-silo-and-the-current" target="_blank" rel="noopener noreferrer">Parallels between Silo and the current frontier AI landscape</a></h4>
-                    <p class="work-source">Angelica Chowdhury &middot; Substack</p>
-                    <p class="entry-desc">Compares who holds power in the TV series Silo with who controls frontier AI models (spoilers for season 3).</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-stephen.jpg')">
-                    <p class="work-date">1 September 2026</p>
-                    <h4><a href="https://largeagentsystems.org/" target="_blank" rel="noopener noreferrer">LargeAgentSystems.org</a></h4>
-                    <p class="work-source">Stephen Elliott &middot; Gigascale Laboratories</p>
-                    <p class="entry-desc">A resource on the safety of very large groups of AI agents: what the problem is, a map of the organisations working on it, and lists of new papers and events.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-jaymari.jpg')">
-                    <p class="work-date">5 August 2026</p>
-                    <h4><a href="https://arxiv.org/abs/2608.21398" target="_blank" rel="noopener noreferrer">Runtime Action Interference for AI Control of AlphaStar in StarCraft II</a></h4>
-                    <p class="work-source">Jaymari Chua, Chen Wang, Liming Zhu and Lina Yao &middot; arXiv</p>
-                    <p class="entry-desc">A way to pace and filter an AI agent's actions without changing the model itself, with a study of how people rated a StarCraft II opponent controlled like this.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-jasper.jpg')">
-                    <p class="work-date">4 August 2026</p>
-                    <h4><a href="https://arxiv.org/abs/2608.03070" target="_blank" rel="noopener noreferrer">AI Security Leaderboard: Methodology, Results and Minimal Standard</a></h4>
-                    <p class="work-source">Jasper Timm and co-authors &middot; FAR.AI, on arXiv</p>
-                    <p class="entry-desc">Ranks the safeguards of frontier AI models by how hard they are to jailbreak, and reports a more than hundredfold difference between the four models tested.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../work-lyptus.jpg')">
-                    <p class="work-date">23 July 2026</p>
-                    <h4><a href="https://lyptusresearch.org/research/model-preferences-under-automated-ai-rd" target="_blank" rel="noopener noreferrer">Early Experiments in Model Preferences Under Automated AI R&amp;D</a></h4>
-                    <p class="work-source">Jack Payne, Slava Chalnev and Sean Peters &middot; Lyptus Research</p>
-                    <p class="entry-desc">Investigating how automated AI research and development affects model character. Contributes an open-source experimental framework alongside initial findings.</p>
-                </div>
-                <div class="work-item">
-                    <p class="work-date">May 2026</p>
-                    <h4><a href="https://law-ai.org/proceedings-of-the-2025-workshop-on-law-following-ai/" target="_blank" rel="noopener noreferrer">Proceedings of the 2025 Workshop on Law-Following AI</a></h4>
-                    <p class="work-source">Cullen O'Keefe, Christoph Winter, Matthijs M. Maas, Janna Tay and co-authors &middot; Institute for Law &amp; AI</p>
-                    <p class="entry-desc">Themes from a workshop on AI agents designed to refuse illegal orders and illegal means, including liability, automated compliance and the standard of care for agents.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-jack.jpg')">
-                    <p class="work-date">1 May 2026</p>
-                    <h4><a href="https://www.lesswrong.com/posts/PH8dq6jGozGkpsCzq/automating-interpretability-with-agents-2" target="_blank" rel="noopener noreferrer">Automating Interpretability with Agents</a></h4>
-                    <p class="work-source">Kseniya Parkhamchuk and Jack Payne &middot; LessWrong</p>
-                    <p class="entry-desc">Tests an agent that writes explanations of the features found inside language models, and finds it scores about the same as an existing automated method.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-slava.jpg')">
-                    <p class="work-date">29 April 2026</p>
-                    <h4><a href="https://www.lesswrong.com/posts/awhDsBnaGJdhKz2iE/notes-on-transformer-consciousness" target="_blank" rel="noopener noreferrer">Notes on Transformer Consciousness</a></h4>
-                    <p class="work-source">Slava Chalnev &middot; LessWrong</p>
-                    <p class="entry-desc">Speculative notes on what conscious experience would be like for a transformer, if it can have any, reasoned from how the model computes.</p>
-                </div>
-                <div class="work-item" style="--entry-shot: url('../blog-hunter.jpg')">
-                    <p class="work-date">3 April 2026</p>
-                    <h4><a href="https://simplythought.substack.com/p/a-response-to-the-australian-governments" target="_blank" rel="noopener noreferrer">A Response To The Australian Government's Response To The Senate AI Report</a></h4>
-                    <p class="work-source">Hunter Jay &middot; Simply Thought</p>
-                    <p class="entry-desc">A letter arguing that the government's response leaves out two physical safety risks: misuse of highly capable AI models, and losing control of them.</p>
+                    <p class="entry-desc">A daily newsletter which reads everything coming from frontier labs, research orgs, forums, prediction markets, and Twitter, and sends links to the things that matter most from an ASI-pilled perspective.</p>
+                    <p class="work-source"><span class="work-date">Every day</span> &middot; <b>Hunter Jay</b> &middot; Daily AI Digest</p>
                 </div>
             </div>
+            <div class="subjects">
+                <div class="entry-group">
+                    <h3>Technical</h3>
+                    <div>
+                        <div class="work-item" style="--entry-shot: url('../blog-harry.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Detecting Steganographic Reasoning Capability via Transfer Learning Effects</h4>
+                                    <span class="work-source"><span class="work-date">5 December 2026</span> &middot; <b>Harry Wu</b> with three co-authors &middot; LessWrong</span>
+                                </summary>
+                                <p class="entry-desc">A test for whether a model can hide its reasoning inside ordinary-looking text.</p>
+                                <p class="entry-link"><a href="https://www.lesswrong.com/posts/yg46hoKTRPE8AYGRq/detecting-steganographic-reasoning-capability-via-transfer" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Detecting Steganographic Reasoning Capability via Transfer Learning Effects (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../blog-kevin.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Towards a data-driven taxonomy of clinical AI risks</h4>
+                                    <span class="work-source"><span class="work-date">26 October 2026</span> &middot; <b>Kevin Hou</b> and Max Rollwage &middot; Fault Line AI</span>
+                                </summary>
+                                <p class="entry-desc">Condenses 1,118 ways clinical AI can fail into 22 kinds of risk to test for.</p>
+                                <p class="entry-link"><a href="https://faultlineai.com/blog/fault-taxonomy/" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Towards a data-driven taxonomy of clinical AI risks (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../work-stephen.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>LargeAgentSystems.org</h4>
+                                    <span class="work-source"><span class="work-date">1 September 2026</span> &middot; <b>Stephen Elliott</b> &middot; Gigascale Laboratories</span>
+                                </summary>
+                                <p class="entry-desc">A resource on the safety of very large groups of AI agents, with a map of the organisations working on it.</p>
+                                <p class="entry-link"><a href="https://largeagentsystems.org/" target="_blank" rel="noopener">Visit the site<span class="visually-hidden">: LargeAgentSystems.org (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../work-jaymari.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Runtime Action Interference for AI Control of AlphaStar in StarCraft II</h4>
+                                    <span class="work-source"><span class="work-date">5 August 2026</span> &middot; <b>Jaymari Chua</b>, Chen Wang, Liming Zhu and Lina Yao &middot; arXiv</span>
+                                </summary>
+                                <p class="entry-desc">A way to pace and filter an AI agent's actions without changing the model itself.</p>
+                                <p class="entry-link"><a href="https://arxiv.org/abs/2608.21398" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Runtime Action Interference for AI Control of AlphaStar in StarCraft II (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../work-jasper.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>AI Security Leaderboard: Methodology, Results and Minimal Standard</h4>
+                                    <span class="work-source"><span class="work-date">4 August 2026</span> &middot; <b>Jasper Timm</b> and co-authors &middot; FAR.AI, on arXiv</span>
+                                </summary>
+                                <p class="entry-desc">Ranks the safeguards of frontier AI models by how hard they are to jailbreak.</p>
+                                <p class="entry-link"><a href="https://arxiv.org/abs/2608.03070" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: AI Security Leaderboard: Methodology, Results and Minimal Standard (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../work-lyptus.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Early Experiments in Model Preferences Under Automated AI R&amp;D</h4>
+                                    <span class="work-source"><span class="work-date">23 July 2026</span> &middot; <b>Jack Payne</b>, <b>Slava Chalnev</b> and <b>Sean Peters</b> &middot; Lyptus Research</span>
+                                </summary>
+                                <p class="entry-desc">How automated AI research and development affects model character, with an open-source framework.</p>
+                                <p class="entry-link"><a href="https://lyptusresearch.org/research/model-preferences-under-automated-ai-rd" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Early Experiments in Model Preferences Under Automated AI R&amp;D (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../blog-jack.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Automating Interpretability with Agents</h4>
+                                    <span class="work-source"><span class="work-date">1 May 2026</span> &middot; Kseniya Parkhamchuk and <b>Jack Payne</b> &middot; LessWrong</span>
+                                </summary>
+                                <p class="entry-desc">Tests an agent that writes explanations of the features found inside language models.</p>
+                                <p class="entry-link"><a href="https://www.lesswrong.com/posts/PH8dq6jGozGkpsCzq/automating-interpretability-with-agents-2" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Automating Interpretability with Agents (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../blog-slava.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Notes on Transformer Consciousness</h4>
+                                    <span class="work-source"><span class="work-date">29 April 2026</span> &middot; <b>Slava Chalnev</b> &middot; LessWrong</span>
+                                </summary>
+                                <p class="entry-desc">Speculative notes on what conscious experience would be like for a transformer, if it can have any.</p>
+                                <p class="entry-link"><a href="https://www.lesswrong.com/posts/awhDsBnaGJdhKz2iE/notes-on-transformer-consciousness" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Notes on Transformer Consciousness (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+                <div class="entry-group">
+                    <h3>Policy</h3>
+                    <div>
+                        <div class="work-item" style="--entry-shot: url('../blog-carlee.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Who gets a say when AI does the work?</h4>
+                                    <span class="work-source"><span class="work-date">9 November 2026</span> &middot; <b>Carlee Potter</b> &middot; Carlee has questions</span>
+                                </summary>
+                                <p class="entry-desc">On what people would lose if AI did most paid work, and how citizens' assemblies could help.</p>
+                                <p class="entry-link"><a href="https://carleehasquestions.substack.com/p/who-gets-a-say-when-ai-does-the-work" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Who gets a say when AI does the work? (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../work-angelica.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Mapping U.S. Federal AI Governance Against Sector Vulnerability</h4>
+                                    <span class="work-source"><span class="work-date">14 September 2026</span> &middot; Ho Ting Hung, <b>Angelica Chowdhury</b> and co-authors &middot; arXiv</span>
+                                </summary>
+                                <p class="entry-desc">Compares what 684 U.S. federal AI governance documents cover with how vulnerable experts rated each sector.</p>
+                                <p class="entry-link"><a href="https://arxiv.org/abs/2609.16260" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Mapping U.S. Federal AI Governance Against Sector Vulnerability (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item">
+                            <details class="about">
+                                <summary>
+                                    <h4>Proceedings of the 2025 Workshop on Law-Following AI</h4>
+                                    <span class="work-source"><span class="work-date">May 2026</span> &middot; Cullen O'Keefe, Christoph Winter, Matthijs M. Maas, <b>Janna Tay</b> and co-authors &middot; Institute for Law &amp; AI</span>
+                                </summary>
+                                <p class="entry-desc">Themes from a workshop on AI agents designed to refuse illegal orders and illegal means.</p>
+                                <p class="entry-link"><a href="https://law-ai.org/proceedings-of-the-2025-workshop-on-law-following-ai/" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Proceedings of the 2025 Workshop on Law-Following AI (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../blog-hunter.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>A Response To The Australian Government's Response To The Senate AI Report</h4>
+                                    <span class="work-source"><span class="work-date">3 April 2026</span> &middot; <b>Hunter Jay</b> &middot; Simply Thought</span>
+                                </summary>
+                                <p class="entry-desc">A letter arguing that the government's response leaves out two physical safety risks.</p>
+                                <p class="entry-link"><a href="https://simplythought.substack.com/p/a-response-to-the-australian-governments" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: A Response To The Australian Government's Response To The Senate AI Report (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+                <div class="entry-group" id="general">
+                    <h3>General/Strategy</h3>
+                    <div>
+                        <div class="work-item" style="--entry-shot: url('../blog-chris-leong.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Day 1 Pre-Notes—Strategy Course (August 2026 Version)</h4>
+                                    <span class="work-source"><span class="work-date">11 November 2026</span> &middot; <b>Chris Leong</b> &middot; LessWrong</span>
+                                </summary>
+                                <p class="entry-desc">Unofficial notes for the first session of BlueDot's strategy course.</p>
+                                <p class="entry-link"><a href="https://www.lesswrong.com/posts/yZhcnappMq8HPbLwE/day-1-pre-notes-strategy-course-august-2026-version" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Day 1 Pre-Notes—Strategy Course (August 2026 Version) (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                        <div class="work-item" style="--entry-shot: url('../blog-angelica.jpg')">
+                            <details class="about">
+                                <summary>
+                                    <h4>Parallels between Silo and the current frontier AI landscape</h4>
+                                    <span class="work-source"><span class="work-date">10 September 2026</span> &middot; <b>Angelica Chowdhury</b> &middot; Substack</span>
+                                </summary>
+                                <p class="entry-desc">Compares who holds power in the TV series Silo with who controls frontier AI models (spoilers for season 3).</p>
+                                <p class="entry-link"><a href="https://angiechowdh.substack.com/p/parallels-between-silo-and-the-current" target="_blank" rel="noopener">Read it in full<span class="visually-hidden">: Parallels between Silo and the current frontier AI landscape (opens in a new tab)</span> <span aria-hidden="true">&nearr;</span></a></p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <script>
+            // In each subject, put any pieces after the fourth behind a "See more"
+            // button. Without this script, they all show.
+            document.querySelectorAll('.subjects .entry-group').forEach(function (group) {
+                var older = Array.from(group.querySelectorAll('.work-item')).slice(4);
+                if (!older.length) return;
+                var more = document.createElement('details');
+                var button = document.createElement('summary');
+                var list = document.createElement('div');
+                more.className = 'more';
+                list.className = 'more-work';
+                button.textContent = 'See more ' + group.querySelector('h3').textContent.toLowerCase() + ' work';
+                older[0].before(more);
+                list.append(...older);
+                more.append(button, list);
+            });
+            </script>
             <script>
             // Add the newest edition's headline and date to Integuide AI News.
             // If its server is slow, down, or doesn't allow this page to read
@@ -164,14 +281,28 @@
                 var link = document.createElement('a');
                 link.href = 'https://news.integuide.com/';
                 link.target = '_blank';
-                link.rel = 'noopener noreferrer';
+                link.rel = 'noopener';
+                link.title = 'Opens in a new tab';
                 link.textContent = headline; // as text: never HTML
                 var line = document.getElementById('latest-edition');
                 line.append('Latest edition, ' + date + ': ', link);
                 line.hidden = false;
+                // Integuide's own headline font. Until it comes, or without it,
+                // the headline is in the serif named in the stylesheet.
+                var font = document.createElement('link');
+                font.rel = 'stylesheet';
+                font.href = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap';
+                document.head.append(font);
             })().catch(function () {});
             </script>
         </div>
     </section>
+    </main>
+
+    <footer class="site-footer">
+        <a href="mailto:contact@sydneyaisafetyspace.org">contact@sydneyaisafetyspace.org</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=3+Little+Queen+St,+Chippendale+NSW+2008">3 Little Queen St, Chippendale</a>
+        <a href="code-of-conduct.html">Code of conduct</a>
+    </footer>
 </body>
 </html>
