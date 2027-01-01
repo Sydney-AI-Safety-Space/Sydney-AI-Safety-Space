@@ -712,6 +712,20 @@ li:last-child {
     border-bottom-color: var(--logo-blue);
 }
 
+/* Code of conduct: a note, and the links to it and back */
+.note {
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color);
+    color: var(--muted-color);
+    font-size: 0.9rem;
+}
+
+.note-ref {
+    padding: 0.5rem 0.35rem; /* easier to tap, without moving the line */
+    margin: 0 -0.35rem;
+}
+
 /* The same on every page, and quieter than what is above it */
 .site-footer {
     display: flex;
