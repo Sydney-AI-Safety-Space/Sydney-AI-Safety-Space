@@ -74,6 +74,21 @@ def check_files():
     menus = {p.name: re.sub(' aria-current="page"', '', re.search(r'<nav.*?</nav>', p.read_text(), re.S)[0])
              for p in ROOT.glob('*.html')}
     case(f'same menu on {len(menus)} pages', len(set(menus.values())) == 1, menus)
+    # GitHub Pages shows members.html at /members, so that is how we link to it.
+    lost, canonical = [], []
+    for p in ROOT.glob('*.html'):
+        text, own = p.read_text(), '' if p.stem == 'index' else p.stem
+        for link in re.findall(r'<a [^>]*?href="([^"]*)"', text):
+            if re.match(r'https?:|mailto:|tel:|static/', link):
+                continue
+            to, _, anchor = link.partition('#')
+            to = ROOT / f"{'index' if to == './' else to or p.stem}.html"
+            if link.partition('#')[0].endswith('.html') or not to.is_file() or anchor and f'id="{anchor}"' not in to.read_text():
+                lost.append(f'{p.name}: {link}')
+        if re.findall(r'<link rel="canonical" href="([^"]*)">', text) != [f'https://sydneyaisafetyspace.org/{own}']:
+            canonical.append(p.name)
+    case('links between pages have no .html, and lead somewhere', not lost, lost)
+    case('each page gives its own address to search engines', not canonical, canonical)
     footers = {p.name: re.findall(r'<footer.*?</footer>', p.read_text(), re.S) for p in ROOT.glob('*.html')}
     case(f'same footer on {len(footers)} pages',
          all(len(f) == 1 for f in footers.values()) and len({f[0] for f in footers.values()}) == 1, footers)

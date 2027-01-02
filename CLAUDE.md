@@ -25,7 +25,8 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
 - `tests/pages.py` - checks that every page fits its screen (nothing scrolls
   sideways, nothing moves as photos load, no wasted downloads on a phone)
 - `tests/photos.py` - checks for the photos (no metadata, no broken or unused
-  file), the menu and footer on every page, and the photo viewer
+  file), the links between pages, the menu and footer on every page, and the
+  photo viewer
 - `tools/recent_work.py` - lists what members have published that `work.html`
   doesn't show yet (README, "Bringing Recent Work up to date"); its offline
   test is `tests/recent_work.py`
@@ -33,6 +34,7 @@ This is a static website for the Sydney AI Safety Space, a volunteer-run coworki
   adds to Integuide AI News
 - `tests/recent_activity.py` - browser test for the home page's Recent Activity,
   which its script fills in from `events.html` and `work.html`
+- `tools/serve.py` - shows the site on this computer ("Running the Site")
 - `tools/entry_shot.py` - makes the preview image for a Recent Work entry
 - `static/favicon.ico` - Site favicon
 - `static/logo-mark.png`, `static/share-image.png`,
@@ -78,8 +80,14 @@ first, and show him on a private page, not in a PR.
 
 ### Running the Site
 Since this is a static site, you can:
-- Open `index.html` directly in a browser for local development
-- Use any static file server (e.g., `python -m http.server 8000` or `npx serve`)
+- Run `python3 tools/serve.py` and open http://localhost:8000
+
+Links between pages have no `.html` (`members`, and `./` for the home page),
+because GitHub Pages shows `members.html` at `/members`. Opening a file
+directly, or `python -m http.server`, can't follow them. The old addresses
+with `.html` still work on the live site. Each page's `<head>` gives its
+address without `.html` as `canonical`, for search engines: a new page needs
+one too.
 
 ### CSS Architecture
 The CSS uses CSS custom properties (variables) for theming:
@@ -93,7 +101,7 @@ under the supporters section's closing line, are Stripe payment links
 (one-off, and monthly). The amounts and the payment page's wording are set
 in Stripe, not here. If a link is turned off in Stripe, nothing on the site
 flags it. The line and the buttons share one block with `id="donate"`, so
-other pages or print can link to `index.html#donate`: keep the id if
+other pages or print can link to `/#donate`: keep the id if
 anything does.
 
 ## Contact Form
